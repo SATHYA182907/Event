@@ -419,25 +419,25 @@ const ZONES=[
   tag:'Sofa lounge beside the ramp',gate:'Gate A',gateNote:'Rear entry, right-hand corridor',legend:'20 sofa seats',pinSub:'20 sofa seats',short:'20 sofa seats',
   desc:'Twenty sofa seats on an L-shaped sofa in a 34 × 34 ft square lounge on the right of the stage, 5 ft from the ramp: the closest seats in the venue. Guests enter through their own VVIP gate on the right side fence beside stall S1 and follow a short gold carpet to the lounge.',
   stats:[['20','sofa seats'],['34 × 34','ft square'],['5 ft','from ramp']],
-  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','Own VVIP gate beside stall S1','Roped off from the family seats'],
+  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','Own VVIP gate beside stall S1','Roped off from the family seats','5 bouncers on duty'],
   cam:{p:[21,10,-20],t:[8.2,.5,-36.3],fov:46}},
  {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',rects:[[-44,-136,-10,-102]],side:-1,
   tag:'Sofa lounge beside the ramp',gate:'Gate B',gateNote:'Rear entry, left-hand corridor',legend:'20 sofa seats',pinSub:'20 sofa seats',short:'20 sofa seats',
   desc:'Twenty sofa seats on an L-shaped sofa in a 34 × 34 ft square lounge on the left of the stage, 5 ft from the ramp and mirroring VVIP. VIP guests enter through the VIP & family gate on the left side fence beside stall S1 and follow a short ruby carpet to the lounge, kept apart from the standing crowd.',
   stats:[['20','sofa seats'],['34 × 34','ft square'],['5 ft','from ramp']],
-  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','VIP & family gate beside stall S1','Mirrors the VVIP lounge across the ramp'],
+  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','VIP & family gate beside stall S1','Mirrors the VVIP lounge across the ramp','5 bouncers on duty'],
   cam:{p:[-21,10,-20],t:[-8.2,.5,-36.3],fov:46}},
  {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',rects:[[-30,-97,30,-77]],
   tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'30 seats',pinSub:'30 seats',short:'30 seats',
   desc:'Thirty padded seats in two rows of fifteen across a 60 ft wide section, centred behind the ramp, 5 ft behind the VIP and VVIP lounges. A 15 ft gap separates it from the standing area. Families enter through the VIP & family gate on the left side fence beside stall S1 and follow the teal carpet down the left corridor to their seats.',
   stats:[['30','seats'],['60 ft','section width'],['28 ft','from ramp']],
-  feats:['Two rows of fifteen padded seats','Centred on the ramp, 28 ft behind it','VIP & family gate beside stall S1','15 ft buffer to the standing area'],
+  feats:['Two rows of fifteen padded seats','Centred on the ramp, 28 ft behind it','VIP & family gate beside stall S1','15 ft buffer to the standing area','2 bouncers at the entrance'],
   cam:{p:[12,9,-10],t:[0,.5,-27],fov:48}},
  {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-125,-62,-5,138],[5,-62,125,138]],
   tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks · side gates',pinSub:'Standing',short:'2 standing blocks',
   desc:'Two standing blocks of 120 × 200 ft either side of a 10 ft centre aisle, starting 15 ft behind the family seats. Barriers line each block, the walking corridors run down both sides. Standing guests enter through two side gates, one on each side fence in the gap between the stall groups, and walk straight in.',
   stats:[['48,000','sq ft standing'],['120 × 200','ft per block'],['10 ft','centre aisle']],
-  feats:['Two barriered standing blocks','10 ft centre aisle between them','Walking corridors and stalls on both sides','Side entry gates between the stall groups'],
+  feats:['Two barriered standing blocks','10 ft centre aisle between them','Walking corridors and stalls on both sides','Side entry gates between the stall groups','18 bouncers along the centre aisle'],
   cam:{p:[-46,26,62],t:[0,0,8],fov:45}},
 ];
 const ZM={};ZONES.forEach(z=>ZM[z.id]=z);
@@ -719,6 +719,24 @@ const frondGeo=(()=>{const gs=[];for(let f=0;f<11;f++){const g=new THREE.PlaneGe
 for(let i=0;i<70;i++){let x,z;const side=i%4;if(side===0){x=rnd(-120,-54);z=rnd(-90,95);}else if(side===1){x=rnd(54,120);z=rnd(-90,95);}else if(side===2){x=rnd(-90,90);z=rnd(78,130);}else{x=rnd(-90,90);z=rnd(-120,-68);}
  const s=rnd(.85,1.25),ry=rnd(0,PI*2);addI('trunk',trunkGeo,M.trunk,mtx(x,0,z,ry,s,s,s));addI('frond',frondGeo,M.frond,mtx(x,0,z,ry,s,s,s));}
 
+/* ---------- security: 30 bouncers (5 VIP, 5 VVIP, 2 family, 18 in the centre aisle) ---------- */
+{const suit=std(0x15161a,.85,0),vis=std(0xd8ef3a,.5,0,{emissive:0xb8d020,emissiveIntensity:.35}),skinB=std(0x7a4c30,.7,0),SPHB=new THREE.SphereGeometry(1,12,8);
+ const bouncer=(xft,zft,ry)=>withFrame(f(xft),f(zft),ry,()=>{
+  for(const dx of[-.1,.1])cyl('bLeg',suit,.08,.92,dx,.46,0);
+  cyl('bBody',suit,.23,.68,0,1.25,0);cyl('bVis',vis,.235,.07,0,1.38,0,{cast:false});cyl('bVis',vis,.235,.05,0,1.12,0,{cast:false});
+  addI('bHead',SPHB,skinB,mtx(0,1.73,0,0,.12,.14,.12));
+  for(const dx of[-.27,.27])member('bArm',suit,fp(dx,1.52,0),fp(dx*.3,1.05,-.2),.06);});
+ const L=PI/2,R=-PI/2;
+ for(const s of[-1,1]){const side=s>0?'vvip':'vip',face=s>0?L:R;
+  bouncer(s*26.5,-134.5,0);bouncer(s*33.5,-134.5,0);         // lounge entry
+  bouncer(s*7.5,-128,face);bouncer(s*7.5,-110,face);          // ramp side
+  bouncer(s*47,-104,PI);                                      // rear corner
+  PINS.push({t:'Security · 5 bouncers',p:V(s*f(47),2.6,f(-104)),k:'g',grp:side});}
+ bouncer(-4,-74.5,PI);bouncer(4,-74.5,PI);                    // family entrance
+ PINS.push({t:'Security · 2 bouncers',p:V(f(6),2.6,f(-74.5)),k:'g',grp:'family'});
+ for(let i=0;i<18;i++){const z=-55+i*(185/17),sx=i%2?1:-1;bouncer(sx*3.5,z,sx>0?R:L);}  // centre aisle
+ PINS.push({t:'Security · 18 bouncers in the centre aisle',p:V(0,2.6,f(40)),k:'g',grp:'general'});}
+
 /* ---------- camera platform in front of the ramp (event coverage) ---------- */
 {const cz=f(-112),W=f(14),D=f(8),H=f(1.5);
  box('camBase',M.black,W-.06,H-.04,D-.06,0,H/2,cz);box('camDeck',M.deck,W,.08,D,0,H,cz);
@@ -855,7 +873,7 @@ let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=perf
 
 /* ---------- presentation ---------- */
 const STEPS=[
- {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage and firework area across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['20','stalls'],['2','emergency exits']]},
+ {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage and firework area across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['30','bouncers'],['20','stalls'],['2','emergency exits']]},
  {kick:'Main stage',title:'Stage, ramp and LED screen',text:'A 40 × 30 ft stage at 6 ft high with a 10 × 15 ft ramp at the same height, lit by three focus lights on each side. One 29 × 22 ft LED screen stands on the stage under a lighting truss with moving heads and hung speakers. It shows the organiser’s logo and the event details.',view:'stage',zone:null,facts:[['40 × 30 ft','stage'],['10 × 15 ft','ramp'],['29 × 22 ft','LED screen'],['6 ft','stage height']]},
  ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:z.stats})),
  {kick:'Stalls & corridors',title:'Stalls and walking corridors',text:'Ten stalls, S1 to S10, line each side of the ground in two groups of five with a 20 ft gap between them. Each stall is 10 ft deep with a 28 ft frontage, and the row runs the full side between the emergency exits, facing a 10 ft walking corridor.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['2 × 5','groups per side'],['28 ft','stall frontage'],['10 ft','corridor, both sides']]},
