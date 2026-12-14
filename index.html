@@ -145,6 +145,59 @@ body.presenting #presBtn{background:#fff}
  #pres h3{font-size:26px}
  #pres .row{grid-template-columns:1fr}
 }
+
+/* phones: compact header, chip legend, bottom sheet */
+@media (max-width:700px){
+ #brand{left:10px;right:72px;top:10px;padding:8px 12px;gap:10px;max-width:none;border-radius:12px}
+ #brand .logo{width:40px;height:40px;border-radius:8px}
+ #brand h1{font-size:19px}
+ #brand p{font-size:11.5px;line-height:1.35;margin-top:2px}
+ #topr{top:10px;right:10px;bottom:auto}
+ #presBtn{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;font-size:0;border-radius:12px}
+ #presBtn svg{width:18px;height:18px}
+ #legend{left:10px;right:10px;bottom:72px;top:auto;width:auto;padding:6px 6px 6px 8px;display:flex;align-items:center;gap:6px;border-radius:14px}
+ #legHead{order:2;flex:none}#legHead h2{display:none}
+ #legBody{order:1;display:block;flex:1}
+ #zlist{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#zlist::-webkit-scrollbar{display:none}
+ .zrow{display:flex;margin:0;flex:none}
+ .zrow .eye,.zrow>span,.zbtn small{display:none}
+ .zbtn{min-height:44px;padding:6px 9px 6px 8px;gap:6px;border-radius:999px;background:#f3f1ec}
+ #legMin{width:36px}
+ .zbtn b{font-size:13px;white-space:nowrap}
+ .zbtn .ad{display:none}#legend.open .zbtn .ad{display:inline}
+ .zbtn .sw{width:10px;height:10px}
+ #legBody .opts,#legBody .note,#legBody #mode{display:none}
+ #legend.open{display:block;max-height:min(70vh,560px);overflow-y:auto;padding:14px}
+ #legend.open #legHead h2{display:block}
+ #legend.open #zlist{display:block}
+ #legend.open .zrow{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-top:6px}
+ #legend.open .zrow .eye{display:grid}
+ #legend.open .zbtn small{display:block}
+ #legend.open .zbtn{border-radius:10px;background:none}
+ #legend.open .zbtn.on{background:#fff}
+ #legend.open #legBody .opts{display:grid}
+ #legend.open #legBody .note{display:block}
+ #legend.open #legBody #mode{display:flex;margin:12px 0 2px}
+ #legend.open #mode button{flex:1;justify-content:center}
+ #views{left:10px;right:10px;bottom:10px;transform:none;max-width:none}
+ #views .seg{justify-content:space-between}
+ #views button{flex:1;justify-content:center;padding:9px 0}
+ #card{left:10px;right:10px;width:auto;bottom:132px;padding:14px 16px;max-height:calc(100vh - 250px);overflow-y:auto}
+ #card h3{font-size:24px}#card p{font-size:13.5px;margin-top:6px}
+ #card .stats{margin-top:10px}#card .stats b{font-size:17px}#card ul{display:none}
+ .pin .lb{font-size:11px;padding:3px 7px}
+ .pin .st{height:8px}
+ .pin.z .lb{font-size:12px;padding:4px 9px 4px 8px;gap:6px}
+ .pin.z .lb em{display:none}
+ .pin.sm{display:none!important}
+ #pres{bottom:10px;padding:14px 16px 12px;border-radius:14px}
+ #pres .row{grid-template-columns:1fr;gap:12px}
+ #pres h3{font-size:22px}
+ #pres p{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ #pres .facts{gap:16px;flex-wrap:nowrap;overflow-x:auto}#pres .facts div{flex:none}#pres .facts div b{font-size:16px;white-space:nowrap}
+ #pres .ctl button{height:42px}
+ #pres .dots{margin-top:12px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -244,7 +297,11 @@ const maxAniso=renderer.capabilities.getMaxAnisotropy();
 
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x2a2a3a,320,1500);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.5,4000);
+const isPhone=matchMedia('(max-width:700px)');
+// portrait screens: widen the field of view so each view still fits (landscape/desktop unchanged)
+const adjFov=f=>{const a=innerWidth/innerHeight;if(a>=1)return f;const k=Math.min(2.1,Math.pow(1.3/a,.55));return Math.min(78,2*Math.atan(Math.tan(f*PI/360)*k)*360/PI);};
+let logicalFov=42;
+const camera=new THREE.PerspectiveCamera(adjFov(42),innerWidth/innerHeight,.5,4000);
 camera.position.set(-50,40,64);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.target.set(0,0,-12);
@@ -695,7 +752,7 @@ setMode('night');
 /* ---------- UI: legend ---------- */
 const eyeOn='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const eyeOff='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
-$('#zlist').innerHTML=ZONES.map(z=>`<div class="zrow" id="row-${z.id}"><button class="zbtn" data-z="${z.id}"><i class="sw" style="background:${z.color}"></i><span><b>${z.name}</b><small>${z.legend}</small></span></button><span></span><button class="eye" data-eye="${z.id}" aria-label="Show or hide ${z.name}">${eyeOn}</button></div>`).join('');
+$('#zlist').innerHTML=ZONES.map(z=>`<div class="zrow" id="row-${z.id}"><button class="zbtn" data-z="${z.id}"><i class="sw" style="background:${z.color}"></i><span><b>${z.name.replace(' admission','<span class="ad"> admission</span>')}</b><small>${z.legend}</small></span></button><span></span><button class="eye" data-eye="${z.id}" aria-label="Show or hide ${z.name}">${eyeOn}</button></div>`).join('');
 
 let selected=null;
 function select(id,fly){selected=id;document.querySelectorAll('.zbtn').forEach(b=>b.classList.toggle('on',b.dataset.z===id));
@@ -704,29 +761,33 @@ function select(id,fly){selected=id;document.querySelectorAll('.zbtn').forEach(b
  $('#cSw').style.background=z.color;$('#cName').textContent=z.name;$('#cTag').textContent=z.tag;$('#cDesc').textContent=z.desc;
  $('#cStats').innerHTML=z.stats.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#cList').innerHTML=z.feats.map(f=>`<li>${f}</li>`).join('');card.classList.add('show');
- if(fly)flyTo(z.cam);}
+ if(fly)flyTo(z.cam);if(isPhone.matches)$('#legend').classList.remove('open');}
 function toggleZone(id,force){const z=ZM[id];const v=force!==undefined?force:!z.group.visible;z.group.visible=v;const r=$('#row-'+id);r.classList.toggle('hid',!v);const e=r.querySelector('.eye');e.innerHTML=v?eyeOn:eyeOff;e.classList.toggle('off',!v);if(!v&&selected===id)select(null);}
 $('#zlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eye)toggleZone(b.dataset.eye);else if(b.dataset.z)select(selected===b.dataset.z?null:b.dataset.z,selected!==b.dataset.z);});
 $('#cardX').onclick=()=>select(null);
 $('#legMin').onclick=()=>$('#legend').classList.toggle('open');
+// phones: day/evening switch lives inside the legend sheet; plan dimensions start hidden
+function placeMode(){const m=$('#mode');if(isPhone.matches){if(m.parentNode!==$('#legBody'))$('#legBody').prepend(m);}else if(m.parentNode!==$('#topr'))$('#topr').prepend(m);}
+placeMode();
 function tog(id,fn){const b=$(id);b.onclick=()=>{b.classList.toggle('on');fn(b.classList.contains('on'));};}
 tog('#tRoutes',v=>routeGroup.visible=v);
 tog('#tLabels',v=>document.body.classList.toggle('nolabels',!v));
 tog('#tBeams',v=>beamsOn=v);
 tog('#tDims',v=>document.body.classList.toggle('nodims',!v));
+if(isPhone.matches){$('#tDims').classList.remove('on');document.body.classList.add('nodims');}
 $('#mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
 
 /* ---------- pins ---------- */
 ZONES.forEach(z=>z.rects.forEach(rc=>PINS.push({t:z.name,p:V(f((rc[0]+rc[2])/2),z.id==='general'?2.6:1.9,f((rc[1]+rc[3])/2)),k:'z',zone:z.id,sub:z.pinSub})));
 const pinRoot=$('#pins');
-PINS.forEach(p=>{const d=document.createElement('div');d.className='pin '+p.k;const z=p.k==='z'?ZM[p.zone]:null;
+PINS.forEach(p=>{const d=document.createElement('div');d.className='pin '+p.k+(p.small?' sm':'');const z=p.k==='z'?ZM[p.zone]:null;
  d.innerHTML=`<div class="in"><div class="lb">${z?`<i class="sw" style="background:${z.color}"></i>`:''}<span></span>${p.sub?`<em>${p.sub}</em>`:''}</div><div class="st"></div></div>`;d.querySelector('span').textContent=p.t;pinRoot.appendChild(d);p.el=d;});
 const _v=V();
 function updatePins(){const w=innerWidth,h=innerHeight;const camD=camera.position.length();
  for(const p of PINS){_v.copy(p.p).project(camera);const vis=_v.z<1&&_v.x>-1.1&&_v.x<1.1&&_v.y>-1.1&&_v.y<1.1;
   if(p.zone&&!ZM[p.zone].group.visible&&p.k==='z'){p.el.style.display='none';continue;}
   const dist=camera.position.distanceTo(p.p);const far=p.small?dist>(p.k==='g'&&p.t.startsWith('Security')?55:110):(p.k==='d'?(dist>230||camera.position.y<22):(p.k!=='z'&&dist>300));
-  if(!vis||far){p.el.style.display='none';continue;}p.el.style.display='';
+  if(!vis||far||(isPhone.matches&&p.k==='g'&&dist>150)){p.el.style.display='none';continue;}p.el.style.display='';
   p.el.style.transform=`translate3d(${((_v.x+1)/2*w).toFixed(1)}px,${((1-_v.y)/2*h).toFixed(1)}px,0)`;
   p.el.style.zIndex=String(1000-Math.round(dist));
   p.el.classList.toggle('dim',!!(selected&&p.zone&&p.zone!==selected));}}
@@ -743,8 +804,10 @@ const VIEWS={
  routes:{p:[62,118,88],t:[0,0,0],fov:38},
 };
 VIEWS.reset=VIEWS.overview;
+// phones in portrait: a closer overview looking down the length of the ground
+if(isPhone.matches&&innerHeight>innerWidth){VIEWS.overview=VIEWS.reset={p:[-9,32,12],t:[0,0,-30],fov:42};camera.position.set(-9,32,12);controls.target.set(0,0,-30);}
 let tween=null;
-function flyTo(v,dur=1.9){const p=V(...v.p),t=V(...v.t);tween={p0:camera.position.clone(),t0:controls.target.clone(),f0:camera.fov,p1:p,t1:t,f1:v.fov||45,s:performance.now(),d:matchMedia('(prefers-reduced-motion: reduce)').matches?1:dur*1000};controls.enabled=false;}
+function flyTo(v,dur=1.9){const p=V(...v.p),t=V(...v.t);tween={p0:camera.position.clone(),t0:controls.target.clone(),f0:logicalFov,p1:p,t1:t,f1:v.fov||45,s:performance.now(),d:matchMedia('(prefers-reduced-motion: reduce)').matches?1:dur*1000};controls.enabled=false;}
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 $('#views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v==='reset'){select(null);ZONES.forEach(z=>toggleZone(z.id,true));}flyTo(VIEWS[v]);document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b&&v!=='reset'||v==='reset'&&x.dataset.v==='overview'));};
 
@@ -787,13 +850,13 @@ $('#pDots').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.
 addEventListener('keydown',e=>{if(!document.body.classList.contains('presenting'))return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();show(step+1);}else if(e.key==='ArrowLeft')show(step-1);else if(e.key==='Escape')presOff();});
 
 /* ---------- loop ---------- */
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=adjFov(logicalFov);placeMode();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 const clock=new THREE.Clock();let ledTick=0,viewOff=0;const bound=V(55,0,70);
 function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
- if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.d),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);camera.fov=tween.f0+(tween.f1-tween.f0)*e;camera.updateProjectionMatrix();if(k>=1){tween=null;controls.enabled=true;}}
+ if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.d),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);logicalFov=tween.f0+(tween.f1-tween.f0)*e;camera.fov=adjFov(logicalFov);camera.updateProjectionMatrix();if(k>=1){tween=null;controls.enabled=true;}}
  controls.target.x=Math.max(-bound.x,Math.min(bound.x,controls.target.x));controls.target.z=Math.max(-bound.z,Math.min(bound.z,controls.target.z));controls.target.y=Math.max(0,Math.min(20,controls.target.y));
  controls.update();
- const offT=document.body.classList.contains('presenting')?Math.min(150,innerHeight*.17):0;viewOff+=(offT-viewOff)*.08;if(Math.abs(viewOff)>.5)camera.setViewOffset(innerWidth,innerHeight,0,viewOff,innerWidth,innerHeight);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
+ const offT=document.body.classList.contains('presenting')?(isPhone.matches?innerHeight*.2:Math.min(150,innerHeight*.17)):0;viewOff+=(offT-viewOff)*.08;if(Math.abs(viewOff)>.5)camera.setViewOffset(innerWidth,innerHeight,0,viewOff,innerWidth,innerHeight);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
  if(t-ledTick>.066){ledTick=t;drawLED(t);}
  const c=MODES[mode];
  for(const h of heads){if(h.hang){h.yoke.rotation.y=Math.sin(t*.45+h.ph)*.7;h.tilt.rotation.x=-(.45+Math.sin(t*.6+h.ph*1.3)*.38);}else{h.yoke.rotation.y=Math.sin(t*.5+h.ph)*1.2;h.tilt.rotation.x=PI+Math.sin(t*.7+h.ph)*.45;}h.bm.uniforms.op.value=beamsOn?c.beam:0;h.tilt.children[2].visible=beamsOn;}
