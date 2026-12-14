@@ -645,15 +645,15 @@ function drawLED(t){const x=ledX,w=1024,h=434;const g=x.createLinearGradient(0,0
  x.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const cx=w*(.5+.45*Math.sin(t*.25+i*1.7)),cy=h*(.5+.4*Math.cos(t*.31+i*2.3)),r=h*(.5+.2*Math.sin(t+i));const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,i%2?'rgba(220,170,90,.35)':'rgba(255,230,190,.22)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,w,h);}
  for(let i=0;i<14;i++){const xx=((t*40+i*90)%(w+200))-100;x.fillStyle='rgba(220,189,124,.06)';x.fillRect(xx,0,30,h);}
  x.globalCompositeOperation='source-over';
- if(logoImg.complete&&logoImg.naturalWidth){x.globalCompositeOperation='screen';x.drawImage(logoImg,70,47,340,340);x.globalCompositeOperation='source-over';}
- x.fillStyle='rgba(220,189,124,.5)';x.fillRect(440,110,2,214);
- x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='92px "DM Serif Display"';x.fillText('EVENT TITLE',725,h*.44);
- x.fillStyle='#dcbd7c';x.font='600 24px Inter';x.fillText('Date  ·  Venue  ·  Coimbatore',725,h*.62);
+ if(logoImg.complete&&logoImg.naturalWidth){x.globalCompositeOperation='screen';x.drawImage(logoImg,w/2-92,14,184,184);x.globalCompositeOperation='source-over';}
+ x.fillStyle='rgba(220,189,124,.55)';x.fillRect(w/2-90,318,180,2);
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='76px "DM Serif Display"';x.fillText('EVENT TITLE',w/2,270);
+ x.fillStyle='#dcbd7c';x.font='600 24px Inter';x.fillText('Date  ·  Venue  ·  Coimbatore',w/2,356);
  ledT.needsUpdate=true;
  const s=sideX,sw=640,sh=384;const sg=s.createLinearGradient(0,0,0,sh);sg.addColorStop(0,'#15161b');sg.addColorStop(1,'#241a0c');s.fillStyle=sg;s.fillRect(0,0,sw,sh);
  for(let i=0;i<4;i++){const cx=sw*(.5+.4*Math.sin(t*.4+i*1.9)),cy=sh*(.55+.3*Math.cos(t*.5+i));const rg=s.createRadialGradient(cx,cy,0,cx,cy,sh*.6);rg.addColorStop(0,'rgba(230,190,120,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=rg;s.fillRect(0,0,sw,sh);}
- if(logoImg.complete&&logoImg.naturalWidth){s.globalCompositeOperation='screen';s.drawImage(logoImg,24,72,240,240);s.globalCompositeOperation='source-over';}
- s.fillStyle='#fff';s.textAlign='center';s.textBaseline='middle';s.font='54px "DM Serif Display"';s.fillText('EVENT TITLE',448,sh*.46);s.font='600 18px Inter';s.fillStyle='#dcbd7c';s.fillText('LIVE STAGE FEED',448,sh*.62);
+ if(logoImg.complete&&logoImg.naturalWidth){s.globalCompositeOperation='screen';s.drawImage(logoImg,sw/2-78,20,156,156);s.globalCompositeOperation='source-over';}
+ s.fillStyle='#fff';s.textAlign='center';s.textBaseline='middle';s.font='50px "DM Serif Display"';s.fillText('EVENT TITLE',sw/2,232);s.font='600 18px Inter';s.fillStyle='#dcbd7c';s.fillText('LIVE STAGE FEED',sw/2,290);
  s.fillStyle='#e0383b';s.beginPath();s.arc(36,34,9,0,7);s.fill();sideT.needsUpdate=true;}
 
 /* ---------- day / evening ---------- */
