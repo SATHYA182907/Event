@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Uptown Confetti · venue plan</title>
-<meta name="claude:search" content="An interactive 3D model of an outdoor event venue with a large stage, LED screens, lighting truss and four colour-coded ticket zones: VVIP, VIP, Family and General admission. Viewers orbit, zoom and pan, jump to aerial, front-stage, audience and isometric views, highlight or hide each zone, and step through a guided presentation. Shows the organiser's crown logo on the stage screens and header. Styled like an architectural event rendering with a white and charcoal interface and gold accents; similar to a seating plan or venue walkthrough.">
+<meta name="claude:search" content="An interactive 3D model of an outdoor event ground built to a 300 by 400 ft site plan: a stage with ramp and one LED screen, VIP and VVIP sofa lounges, family seating, two standing blocks, stalls and walking corridors, colour-coded by ticket zone: VVIP, VIP, Family and General admission. Viewers orbit, zoom and pan, jump to aerial, front-stage, audience and isometric views, highlight or hide each zone, and step through a guided presentation. Shows the organiser's crown logo on the stage screens and header. Styled like an architectural event rendering with a white and charcoal interface and gold accents; similar to a seating plan or venue walkthrough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -92,6 +92,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pin.z .lb .sw{width:12px;height:12px;border-radius:4px}
 .pin.z .lb em{font-style:normal;color:var(--muted);font-weight:500}
 .pin.x .lb{background:#13863f}
+.pin.d .lb{background:#b8924a;color:#1b1a17}
+body.nodims .pin.d{opacity:0!important}
 .pin.dim{opacity:.25}
 body.nolabels .pin{opacity:0!important}
 
@@ -169,9 +171,10 @@ body.presenting #presBtn{background:#fff}
   <div class="opts">
    <button class="tog on" id="tRoutes">Entry routes &amp; circulation<i></i></button>
    <button class="tog on" id="tLabels">Labels &amp; facilities<i></i></button>
+   <button class="tog on" id="tDims">Plan dimensions<i></i></button>
    <button class="tog on" id="tBeams">Stage light beams<i></i></button>
   </div>
-  <p class="note">Indicative layout. Capacities are counted from the modelled seats.</p>
+  <p class="note">Built to the 300 × 400 ft site plan. Dimensions in feet.</p>
  </div>
 </aside>
 
@@ -242,11 +245,11 @@ const maxAniso=renderer.capabilities.getMaxAnisotropy();
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x2a2a3a,320,1500);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.5,4000);
-camera.position.set(-78,62,118);
+camera.position.set(-50,40,64);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.target.set(0,0,2);
+controls.target.set(0,0,-12);
 controls.enableDamping=true;controls.dampingFactor=.08;
-controls.maxPolarAngle=PI*.495;controls.minDistance=4;controls.maxDistance=420;
+controls.maxPolarAngle=PI*.495;controls.minDistance=4;controls.maxDistance=300;
 controls.screenSpacePanning=false;controls.zoomSpeed=.9;controls.rotateSpeed=.6;
 
 /* ---------- helpers ---------- */
@@ -307,88 +310,96 @@ scene.add(sky);
 
 const hemi=new THREE.HemisphereLight(0x8fa3c9,0x3a3228,.5);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1);
-sun.position.set(-90,140,70);sun.target.position.set(0,0,8);scene.add(sun.target);
+sun.position.set(-90,140,70);sun.target.position.set(0,0,0);scene.add(sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
-Object.assign(sun.shadow.camera,{left:-105,right:105,top:105,bottom:-105,near:20,far:420});
+Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:20,far:420});
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun);
 
 // ground textures
 const grassC=noiseCanvas(256,(x,y)=>{const n=Math.random();const b=n<.08?-28:0;return[58+b+n*26,78+b+n*30,40+b+n*14];});
 const grassT=ctex(grassC,180);
 const groundC=noiseCanvas(256,(x,y)=>{const n=Math.random()*26;const crack=(x%64<1||y%64<1)?-14:0;return[138+n+crack,132+n+crack,121+n+crack];});
-const groundT=ctex(groundC,34);
+const groundT=ctex(groundC,26);
 const carpetC=noiseCanvas(128,(x,y)=>{const v=226+Math.random()*24+((x+y)%4<2?-6:4);return[v,v,v];});
 const carpetT=ctex(carpetC,1);
 const paverC=(()=>{const c=canvas(128,128),x=c.getContext('2d');x.fillStyle='#bdb7ab';x.fillRect(0,0,128,128);for(let i=0;i<8;i++)for(let j=0;j<4;j++){x.fillStyle=`hsl(36,8%,${68+Math.random()*10}%)`;x.fillRect(j*32+(i%2)*16+1,i*16+1,30,14);}return c;})();
 
 const grass=mesh(new THREE.PlaneGeometry(3000,3000),std(0xffffff,.95,0,{map:grassT}),0,0,0,scene,false);grass.rotation.x=-PI/2;
-const venueGround=mesh(new THREE.PlaneGeometry(124,138),std(0xffffff,.92,0,{map:groundT}),0,.03,11,scene,false);venueGround.rotation.x=-PI/2;
+const venueGround=mesh(new THREE.PlaneGeometry(91.44,121.92),std(0xffffff,.92,0,{map:groundT}),0,.03,0,scene,false);venueGround.rotation.x=-PI/2;
 
 // distant hills (Western Ghats backdrop)
 function ridge(R,a0,a1,hmax,color,seed){const n=160,pos=[],idx=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;const t=i/n;let h=hmax*(.45+.3*Math.sin(t*9+seed)+.18*Math.sin(t*23+seed*2)+.08*Math.sin(t*57+seed*3));h*=Math.sin(t*PI)**.35;const x=R*Math.sin(a),z=R*Math.cos(a);pos.push(x,-20,z,x,Math.max(h,10),z);if(i<n){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:1,side:THREE.DoubleSide}));scene.add(m);return m;}
 ridge(1150,2.0,4.9,230,0x2e3a45,1.3);ridge(900,2.4,4.3,150,0x27323a,4.1);ridge(1250,-1.2,1.0,120,0x34404a,2.2);
 
-/* ---------- zones ---------- */
-const C0=V(0,0,-62);
-const arcPt=(R,a,y=0)=>V(C0.x+R*Math.sin(a),y,C0.z+R*Math.cos(a));
-const ZONES=[
- {id:'vvip',name:'VVIP',full:'VVIP',color:'#d4af37',r0:34,r1:42,th:.36,rowStart:35.1,rowStep:1.9,w:.96,gap:.1,aisle:1.6,cuts:[],grp:2,groupGap:.72,chair:'lounge',
-  tag:'Front-of-stage luxury lounge',gate:'Gate A',gateNote:'Private side gate',
-  desc:'Individual lounge armchairs with side tables, directly in front of the stage. Guests arrive through a private gate and a gold-carpeted route that leads straight into the section, with a hospitality lounge alongside.',
-  feats:['Lounge armchairs with side tables','Private Gate A and carpeted route','Hospitality lounge beside the route','Closest, centred view of the stage'],
-  cam:{p:[23,11,-6],t:[0,1,-27]}},
- {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',r0:45,r1:58,th:.38,rowStart:46,rowStep:1.15,w:.52,gap:.14,aisle:1.4,cuts:[],grp:0,chair:'banquet',
-  tag:'Premium reserved seating',gate:'Gate B',gateNote:'Dedicated side entry & exit',
-  desc:'Covered banquet chairs in numbered rows immediately behind VVIP, on the centre line of the stage. VIP guests use their own gate and route on the same side as VVIP, kept apart from general circulation.',
-  feats:['Reserved, numbered rows','Gate B entry and exit by the same route','Centre aisle plus side access','Right behind the VVIP section'],
-  cam:{p:[-30,15,10],t:[0,1,-11]}},
- {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',r0:62,r1:77,th:.4,rowStart:63,rowStep:1.3,w:.54,gap:.2,aisle:1.4,cuts:[.2],grp:6,groupGap:.55,chair:'family',
-  tag:'Comfortable seating for families',gate:'Gate C',gateNote:'Separate family entry',
-  desc:'Padded chairs in clusters of six with wider rows for children and elders. A 4 m cross aisle separates it from the premium zones, and it has its own entry on the opposite side, next to first aid and family care.',
-  feats:['Clusters of six, wider row spacing','Gate C on the family side of the venue','First aid and family care close by','Three aisles for easy access'],
-  cam:{p:[44,20,32],t:[0,1,7]}},
- {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',r0:85,r1:118,th:.42,rowStart:86,rowStep:.95,w:.46,gap:.1,aisle:1.25,cuts:[.21],grp:0,chair:'general',
-  tag:'Largest audience section',gate:'Gate D',gateNote:'Main entry with screening lanes',
-  desc:'The largest section, in seating blocks split by radial aisles for crowd flow. It sits behind the front-of-house desk with a clear view of the stage and side screens. The main gate, food court and restrooms are directly behind it.',
-  feats:['Blocks split by three radial aisles','Gate D main entry, multiple screening lanes','Food court and restrooms behind the zone','Side screens and delay towers for the rear rows'],
-  cam:{p:[-58,30,88],t:[0,1,38]}},
-];
-const ZM={};ZONES.forEach(z=>ZM[z.id]=z);
-
-function sectorGeo(r0,r1,th,seg=96){const g=new THREE.RingGeometry(r0,r1,seg,2,-th-PI/2,2*th);g.rotateX(-PI/2);g.translate(C0.x,0,C0.z);const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/2.2,p.getZ(i)/2.2);return g;}
+/* ---------- site plan (dimensions in feet → metres) ---------- */
+const F=.3048,f=v=>v*F;
+const FX=f(150),FZ0=f(-200),FZ1=f(200);
+const PINS=[];
 function ribbonGeo(pts,h){const pos=[],uv=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];pos.push(a.x,0,a.z,b.x,0,b.z,b.x,h,b.z,a.x,0,a.z,b.x,h,b.z,a.x,h,a.z);uv.push(0,0,1,0,1,1,0,0,1,1,0,1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g;}
 const glowVS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const glowFS='uniform vec3 col;uniform float op;varying vec2 vU;void main(){float a=pow(1.-vU.y,2.2)*op;gl_FragColor=vec4(col,a);}';
-
 function fit(x,text,weight,max,width){let f=max;x.font=`${weight} ${f}px Inter`;while(x.measureText(text).width>width&&f>10){f-=2;x.font=`${weight} ${f}px Inter`;}return f;}
 function signCanvas(w,h,draw){const c=canvas(w,h);draw(c.getContext('2d'),w,h);return c;}
 function totemTex(z){return ctex(signCanvas(320,720,(x,w,h)=>{x.fillStyle='#202125';x.fillRect(0,0,w,h);x.fillStyle=z.color;x.fillRect(16,16,w-32,h*.62);x.fillStyle='#fff';x.textAlign='center';const words=z.full.split(' ');let fs=Math.min(...words.map(wd=>fit(x,wd,700,96,w-64)));x.font=`700 ${fs}px Inter`;words.forEach((wd,i)=>x.fillText(wd,w/2,h*.33+(i-(words.length-1)/2)*fs*1.05+fs*.35));x.font='600 30px Inter';x.fillStyle='#dcbd7c';x.fillText(z.gate.toUpperCase(),w/2,h*.74);x.fillStyle='#c9cacf';x.font='500 24px Inter';x.fillText('Ticket zone',w/2,h*.8);x.strokeStyle='#dcbd7c';x.lineWidth=6;x.beginPath();x.moveTo(w/2-40,h*.9);x.lineTo(w/2,h*.86);x.lineTo(w/2+40,h*.9);x.stroke();}));}
-
 const grey=new THREE.Color(0x5e6066);
+const paverT=ctex(paverC);paverT.wrapS=paverT.wrapT=THREE.RepeatWrapping;
+function walk(x,z,w,d,col=0xffffff){const t=paverT.clone();t.needsUpdate=true;t.repeat.set(w/2.4,d/2.4);const m=mesh(new THREE.PlaneGeometry(w,d),std(col,.9,0,{map:t}),x,.06,z,scene,false);m.rotation.x=-PI/2;return m;}
+function decal(text,w,h,x,z,ry=0,op=.5,parent=scene){const t=ctex(signCanvas(1024,Math.round(1024*h/w),(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle='#fff';fit(c,text,700,H*.62,W*.94);c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,H/2);}));const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:op,depthWrite:false,toneMapped:false}));m.rotation.set(-PI/2,0,ry);m.position.set(x,.13,z);m.renderOrder=2;parent.add(m);return m;}
+
+/* ---------- zones (from the plan) ---------- */
+const ZONES=[
+ {id:'vvip',name:'VVIP',full:'VVIP',color:'#d4af37',rects:[[12.5,-140,36,-121]],side:1,
+  tag:'Sofa lounge beside the ramp',gate:'Gate A',gateNote:'Rear entry, right-hand corridor',legend:'10 sofa seats · Gate A',pinSub:'10 sofa seats',short:'10 sofa seats',
+  desc:'Ten sofa seats in an L-shaped lounge on the right of the stage, 5 ft from the ramp: the closest seats in the venue. Guests enter through Gate A and walk the right-hand corridor on a gold carpet straight to the lounge.',
+  stats:[['10','sofa seats'],['5 ft','from ramp'],['L-shape','sofa layout']],
+  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','Gate A and a private route along the right corridor','Roped off from the family seats'],
+  cam:{p:[17,6.5,-27],t:[7,.5,-40],fov:45}},
+ {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',rects:[[-36,-140,-12.5,-121]],side:-1,
+  tag:'Sofa lounge beside the ramp',gate:'Gate B',gateNote:'Rear entry, left-hand corridor',legend:'10 sofa seats · Gate B',pinSub:'10 sofa seats',short:'10 sofa seats',
+  desc:'Ten sofa seats in an L-shaped lounge on the left of the stage, 5 ft from the ramp and mirroring VVIP. VIP guests enter through Gate B and walk the left-hand corridor on a ruby carpet, kept apart from the standing crowd.',
+  stats:[['10','sofa seats'],['5 ft','from ramp'],['L-shape','sofa layout']],
+  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','Gate B and a private route along the left corridor','Mirrors the VVIP lounge across the ramp'],
+  cam:{p:[-17,6.5,-27],t:[-7,.5,-40],fov:45}},
+ {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',rects:[[-20,-115,20,-95]],
+  tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'20 seats · Gate C',pinSub:'20 seats',short:'20 seats',
+  desc:'Twenty padded seats in two rows across a 40 ft wide section, centred 15 ft in front of the ramp. A 5 ft gap separates it from the standing area. Families enter through Gate C at the rear and walk straight up the 10 ft centre aisle.',
+  stats:[['20','seats'],['40 ft','section width'],['15 ft','from ramp']],
+  feats:['Two rows of ten padded seats','Centred on the ramp, 15 ft in front of it','Gate C and the 10 ft centre aisle','5 ft buffer to the standing area'],
+  cam:{p:[11,6,-17],t:[0,.5,-32],fov:45}},
+ {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-130,-90,-5,165],[5,-90,130,165]],
+  tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks · Gates D1–D2',pinSub:'Standing',short:'2 standing blocks',
+  desc:'Two standing blocks of 125 × 255 ft either side of a 10 ft centre aisle, starting 5 ft behind the family seats. Barriers line each block, the walking corridors run down both sides, and Gates D1 and D2 open into the rear open area behind them.',
+  stats:[['63,750','sq ft standing'],['125 × 255','ft per block'],['10 ft','centre aisle']],
+  feats:['Two barriered standing blocks','10 ft centre aisle between them','Walking corridors and stalls on both sides','Gates D1 and D2 through the rear open area'],
+  cam:{p:[-46,26,62],t:[0,0,8],fov:45}},
+];
+const ZM={};ZONES.forEach(z=>ZM[z.id]=z);
+const rectPts=(r,p=0)=>{const[x0,z0,x1,z1]=r.map(f);return[V(x0-p,0,z0-p),V(x1+p,0,z0-p),V(x1+p,0,z1+p),V(x0-p,0,z1+p),V(x0-p,0,z0-p)];};
 ZONES.forEach(z=>{
- z.group=new THREE.Group();scene.add(z.group);z.mats=[];z.cur=1;z.glow=0;z.count=0;z.rows=0;
+ z.group=new THREE.Group();scene.add(z.group);z.mats=[];z.cur=1;z.glow=0;z.carpets=[];
  const col=new THREE.Color(z.color);
  const carpet=std(col.clone(),.96,0,{map:carpetT,emissive:col.clone(),emissiveIntensity:.08});
- const cm=mesh(sectorGeo(z.r0,z.r1,z.th),carpet,0,.08,0,z.group,false);cm.userData.zone=z.id;z.carpet=cm;
  const border=new THREE.MeshBasicMaterial({color:col.clone(),toneMapped:false});
- mesh(sectorGeo(z.r0-.3,z.r0,z.th+.3/z.r0,96),border,0,.1,0,z.group,false);
- mesh(sectorGeo(z.r1,z.r1+.3,z.th+.3/z.r1,96),border,0,.1,0,z.group,false);
- for(const s of[-1,1]){const a=s*(z.th+.15/((z.r0+z.r1)/2));const p0=arcPt(z.r0,a),p1=arcPt(z.r1,a);const L=p0.distanceTo(p1);const m=mesh(new THREE.PlaneGeometry(.3,L),border,(p0.x+p1.x)/2,.1,(p0.z+p1.z)/2,z.group,false);m.rotation.set(-PI/2,0,Math.atan2(p1.x-p0.x,p1.z-p0.z)+PI,'YXZ');m.rotation.order='YXZ';m.rotation.set(-PI/2,Math.atan2(p1.x-p0.x,p1.z-p0.z),0);}
- z.border=border;
- // glow curtain
- const pts=[];const n=60;for(let i=0;i<=n;i++)pts.push(arcPt(z.r0-.15,-z.th+2*z.th*i/n));for(let i=n;i>=0;i--)pts.push(arcPt(z.r1+.15,-z.th+2*z.th*i/n));pts.push(pts[0]);
  z.curtain=new THREE.ShaderMaterial({uniforms:{col:{value:col.clone()},op:{value:0}},vertexShader:glowVS,fragmentShader:glowFS,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
- const cur=new THREE.Mesh(ribbonGeo(pts,3.2),z.curtain);cur.renderOrder=5;z.group.add(cur);
+ for(const r of z.rects){const[x0,z0,x1,z1]=r.map(f),w=x1-x0,d=z1-z0;
+  const g=new THREE.PlaneGeometry(w,d);g.rotateX(-PI/2);const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+x0)/2.2,(p.getZ(i)+z0)/2.2);
+  const cm=mesh(g,carpet,(x0+x1)/2,.08,(z0+z1)/2,z.group,false);cm.userData.zone=z.id;z.carpets.push(cm);
+  for(const[bw,bd,bx,bz]of[[w+.6,.3,(x0+x1)/2,z0-.15],[w+.6,.3,(x0+x1)/2,z1+.15],[.3,d,x0-.15,(z0+z1)/2],[.3,d,x1+.15,(z0+z1)/2]]){const b=mesh(new THREE.PlaneGeometry(bw,bd),border,bx,.1,bz,z.group,false);b.rotation.x=-PI/2;}
+  const cur=new THREE.Mesh(ribbonGeo(rectPts(r,.3),z.id==='general'?2.6:2),z.curtain);cur.renderOrder=5;z.group.add(cur);}
+ z.carpet=z.carpets[0];z.border=border;
  z.mats.push({m:carpet,c:carpet.color.clone()},{m:border,c:border.color.clone()});
- // totems at front corners
+ // totem signs
  const tt=totemTex(z);const face=std(0xffffff,.5,0,{map:tt,emissive:0xffffff,emissiveMap:tt,emissiveIntensity:.55});
- for(const s of[-1,1]){const R=z.r0+.6,a=s*(z.th+1.3/R);const p=arcPt(R,a);const g=new THREE.Group();g.position.copy(p);g.rotation.y=a;z.group.add(g);
+ const spots={vvip:[[39,-137]],vip:[[-39,-137]],family:[[-23,-93],[23,-93]],general:[[-80,168.5],[80,168.5]]}[z.id];
+ for(const[x,zz]of spots){const g=new THREE.Group();g.position.set(f(x),0,f(zz));z.group.add(g);
   mesh(new THREE.BoxGeometry(1.3,.14,.5),M.black,0,.07,0,g);mesh(new THREE.BoxGeometry(1.16,2.62,.12),M.black,0,1.45,0,g);
-  const f1=mesh(new THREE.PlaneGeometry(1.06,2.4),face,0,1.47,.065,g,false);const f2=mesh(new THREE.PlaneGeometry(1.06,2.4),face,0,1.47,-.065,g,false);f2.rotation.y=PI;}
+  mesh(new THREE.PlaneGeometry(1.06,2.4),face,0,1.47,.065,g,false);const f2=mesh(new THREE.PlaneGeometry(1.06,2.4),face,0,1.47,-.065,g,false);f2.rotation.y=PI;}
  z.mats.push({m:face,c:face.color.clone()});
 });
+// standing area floor lettering
+for(const s of[-1,1])decal('STANDING AREA',f(100),f(17),s*f(67.5),f(37.5),0,.32,ZM.general.group);
 
-/* ---------- chairs ---------- */
+/* ---------- seating ---------- */
 function chairParts(type,z){
  const col=new THREE.Color(z.color);
  const P=[];const add=(key,geo,mat,m)=>P.push({key:z.id+key,geo,mat,m});
@@ -411,22 +422,46 @@ function chairParts(type,z){
  return P;
 }
 const tableTop=std(0xc9a24a,.3,.9);
-ZONES.forEach(z=>{
- const parts=chairParts(z.chair,z);const seats=[],tables=[];
- for(let R=z.rowStart;R<=z.r1-.5;R+=z.rowStep){z.rows++;
-  const smax=R*z.th-.7;
-  for(const sg of[1,-1]){let c=z.aisle,k=0;
-   while(c+z.w<=smax){
-    const cut=z.cuts.find(cu=>c+z.w>R*cu-z.aisle&&c<R*cu+z.aisle);
-    if(cut){c=R*cut+z.aisle;k=0;continue;}
-    seats.push({R,a:sg*(c+z.w/2)/R});c+=z.w+z.gap;k++;
-    if(z.grp&&k%z.grp===0){if(z.chair==='lounge'&&c+z.groupGap+z.w<=smax)tables.push({R,a:sg*(c+(z.groupGap-z.gap)/2)/R});c+=z.groupGap;}
-   }}
- }
- z.count=seats.length;
- for(const s of seats){const p=arcPt(s.R,s.a);const W=mtx(p.x,0,p.z,s.a);for(const pt of parts)addI(pt.key,pt.geo,pt.mat,W.clone().multiply(pt.m),{parent:z.group});}
- for(const s of tables){const p=arcPt(s.R,s.a);cyl(z.id+'tb',M.black,.2,.46,p.x,.23,p.z,{parent:z.group});cyl(z.id+'tt',tableTop,.27,.04,p.x,.48,p.z,{parent:z.group});}
-});
+function place(z,parts,xft,zft,rot){const W=mtx(f(xft),0,f(zft),rot);for(const p of parts)addI(z.id+p[0],p[1],p[2],W.clone().multiply(p[3]),{parent:z.group});}
+// L-shaped sofa lounges (VIP left, VVIP right)
+for(const id of['vip','vvip']){const z=ZM[id],s=z.side,col=new THREE.Color(z.color);
+ const up=std(col.clone().lerp(new THREE.Color(0xfff4d8),.22),.6,.05),cu=std(col.clone().lerp(new THREE.Color(0xffffff),.5),.7,0);z.mats.push({m:up,c:up.color.clone()},{m:cu,c:cu.color.clone()});
+ const seat=[['b',BOX,up,mtx(0,.22,0,0,.91,.3,.82)],['c',BOX,cu,mtx(0,.42,-.05,0,.85,.12,.68)],['k',BOX,up,mtx(0,.6,.32,0,.91,.5,.18,-.1)],['p',BOX,M.black,mtx(0,.035,0,0,.86,.07,.78)]];
+ const arm=x=>[['a',BOX,up,mtx(x,.4,0,0,.16,.36,.82)]];
+ // rear arm: faces the stage
+ const xs=[18,21,24,27,30];xs.forEach((x,i)=>{place(z,seat,s*x,-123.5,0);if(i===0)place(z,arm(s>0?-.53:.53),s*x,-123.5,0);});
+ // corner seat with two backs
+ place(z,seat,s*33.5,-123.5,0);place(z,[['k2',BOX,up,mtx(s*.37,.6,0,0,.18,.5,.82)]],s*33.5,-123.5,0);
+ // outer arm: faces the ramp
+ const rot=s>0?PI/2:-PI/2;[-136.5,-133.5,-130.5,-127.5].forEach((zz,i)=>{place(z,seat,s*33.5,zz,rot);if(i===0)place(z,arm(s>0?.53:-.53),s*33.5,zz,rot);});
+ // coffee tables
+ box(id+'tab',M.black,1.8,.36,.72,s*f(23.5),.18,f(-130),0,{parent:z.group});box(id+'tabt',tableTop,1.86,.04,.78,s*f(23.5),.38,f(-130),0,{parent:z.group});
+ box(id+'tab',M.black,.72,.36,1.5,s*f(28.8),.18,f(-133.5),0,{parent:z.group});box(id+'tabt',tableTop,.78,.04,1.56,s*f(28.8),.38,f(-133.5),0,{parent:z.group});
+ // rope stanchions on the open sides
+ const ex=s*f(12.5),ez=f(-121),ox=s*f(36);
+ for(let k=0;k<=5;k++){const zz=f(-140)+k*(f(19)/5);cyl(id+'stan',M.gold,.035,1,ex,.5,zz,{parent:z.group});}
+ for(let k=0;k<4;k++){const zz=f(-140)+k*(f(19)/5);member(id+'rope',M.rope,V(ex,.92,zz),V(ex,.92,zz+f(19)/5),.022,{parent:z.group});}
+ cyl(id+'stan',M.gold,.035,1,ox,.5,ez,{parent:z.group});cyl(id+'stan',M.gold,.035,1,s*f(16.5),.5,ez,{parent:z.group});member(id+'rope',M.rope,V(ox,.92,ez),V(s*f(16.5),.92,ez),.022,{parent:z.group});
+}
+// family: 20 padded seats, two rows of ten across 40 ft
+{const z=ZM.family,parts=chairParts('family',z).map(p=>[p.key.slice(z.id.length),p.geo,p.mat,p.m]);
+ for(const zz of[-110,-102])for(const x of[4,7.5,11,14.5,18])for(const s of[-1,1])place(z,parts,s*x,zz,0);
+ for(const s of[-1,1]){for(let k=0;k<=4;k++)cyl('stanF',M.metal,.03,1,s*f(20),.5,f(-115)+k*f(5),{parent:z.group});for(let k=0;k<4;k++)member('ropeF',M.rope,V(s*f(20),.92,f(-115)+k*f(5)),V(s*f(20),.92,f(-110)+k*f(5)),.02,{parent:z.group});}}
+
+/* ---------- barriers ---------- */
+function barrier(x0,z0,x1,z1,gaps=[]){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,ry=Math.atan2(dx,dz)-PI/2;let t=0;
+ while(t<L-.1){const seg=Math.min(2,L-t),c=t+seg/2;if(!gaps.some(([g,w])=>Math.abs(c-g)<w/2+seg/2)){const x=x0+dx*c,z=z0+dz*c;box('barR',M.metal,seg-.04,.05,.05,x,1.05,z,ry);box('barR',M.metal,seg-.04,.035,.035,x,.3,z,ry);box('barP',M.metal,.05,1.08,.05,x0+dx*t,.54,z0+dz*t,ry);box('barF',M.metal,.08,.04,.9,x0+dx*t,.02,z0+dz*t,ry);for(let k=1;k<5;k++){const tt=t+seg*k/5;box('barV',M.metal,.018,.75,.018,x0+dx*tt,.68,z0+dz*tt,ry);}}t+=seg;}}
+for(const s of[-1,1]){const xi=s*f(5),xo=s*f(130),zf=f(-90),zr=f(165);
+ barrier(xi,zf,xo,zf);barrier(xi,zf,xi,zr);barrier(xo,zf,xo,zr,[[f(10),1.8],[f(180),1.8]]);
+ barrier(xi,zr,xo,zr,[[f(55),f(16)]]);}
+
+/* ---------- ground areas ---------- */
+walk(0,f(-185),f(300),f(30),0x9a958c);                       // backstage / service
+for(const s of[-1,1])walk(s*f(135),f(15),f(10),f(370));      // walking corridors
+walk(0,f(182.5),f(260),f(35),0xd9d2e6);                      // rear open area
+walk(0,f(37.5),f(10),f(255));                                // centre aisle
+decal('REAR OPEN AREA',f(70),f(9),f(-42),f(182.5),0,.4);
+decal('BACKSTAGE / SERVICE AREA',f(110),f(9),f(55),f(-185),0,.35);
 
 /* ---------- truss ---------- */
 function truss(a,b,size=.42){const d=b.clone().sub(a),L=d.length(),dir=d.clone().normalize();const ref=Math.abs(dir.y)>.9?V(1,0,0):V(0,1,0);const s=V().crossVectors(dir,ref).normalize(),u=V().crossVectors(s,dir).normalize(),h=size/2;
@@ -435,53 +470,40 @@ function truss(a,b,size=.42){const d=b.clone().sub(a),L=d.length(),dir=d.clone()
  const n=Math.max(1,Math.round(L/size));for(let k=0;k<n;k++){const p0=a.clone().add(dir.clone().multiplyScalar(L*k/n)),p1=a.clone().add(dir.clone().multiplyScalar(L*(k+1)/n));for(let f=0;f<4;f++){const c0=cs[f],c1=cs[(f+1)%4];const fl=(k+f)%2;member('truss',M.truss,p0.clone().add(fl?c0:c1),p1.clone().add(fl?c1:c0),.013);}}}
 function tower(x,z,h,size=.5){truss(fp(x,0,z),fp(x,h,z),size);box('tbase',M.darkMetal,1.2,.08,1.2,x,.04,z);}
 
-/* ---------- stage ---------- */
-const SZ0=-50,SZ1=-34,SW=22,SH=2;
+/* ---------- stage (40 × 30 ft, 6 ft high) + ramp (15 × 10 ft) ---------- */
+const SH=f(6),SZ0=f(-170),SZ1=f(-140),SW=f(20);
 mesh(new THREE.BoxGeometry(SW*2,SH-.02,SZ1-SZ0),M.fabric,0,SH/2,(SZ0+SZ1)/2);
-mesh(new THREE.BoxGeometry(SW*2+.1,.06,SZ1-SZ0+.1),M.deck,0,SH+.01,(SZ0+SZ1)/2);
-box('led',M.led,SW*2,.07,.06,0,SH-.06,SZ1+.04,0,{cast:false});
-for(let i=0;i<14;i++){const x=-19.5+i*3;cyl('par',M.black,.12,.22,x,SH+.15,SZ1+.4);cyl('parlens',M.lens,.09,.02,x,SH+.27,SZ1+.4,{cast:false});}
-// front stairs
-for(const s of[-1,1])for(let i=0;i<8;i++){const h=SH*(1-(i)/8);box('stair',M.deck,3,h,.36,s*19,h/2,SZ1+.18+i*.36);box('stairled',M.led,3,.02,.03,s*19,h+.01,SZ1+.36*(i+1)-.02,0,{cast:false});}
-for(const s of[-1,1])for(const x of[s*17.4,s*20.6]){member('rail',M.metal,V(x,SH+1,SZ1),V(x,1,SZ1+2.9),.03);member('rail',M.metal,V(x,SH,SZ1),V(x,SH+1,SZ1),.025);member('rail',M.metal,V(x,0,SZ1+2.9),V(x,1,SZ1+2.9),.025);}
-// rear stairs
-for(let i=0;i<7;i++){const h=SH*(1-i/7);box('stair',M.deck,3,h,.36,-14,h/2,SZ0-.18-i*.36);}
-// barricade
-for(let x=-16;x<16;x+=2){const z=-31.5;box('barr',M.metal,1.96,.06,.06,x+1,1.1,z);box('barr',M.metal,1.96,.04,.04,x+1,.35,z);box('barrP',M.metal,.06,1.12,.06,x+.03,.56,z);box('barrF',M.metal,.08,.04,1.1,x+.03,.02,z+.4);}
-
-// main LED
-const ledC=canvas(1024,434),ledX=ledC.getContext('2d'),ledT=ctex(ledC);
-const sideC=canvas(640,384),sideX=sideC.getContext('2d'),sideT=ctex(sideC);
-const scrW=26,scrH=11,scrY=SH+.7+scrH/2,scrZ=-48.4;
-mesh(new THREE.BoxGeometry(scrW+.7,scrH+.7,.5),M.black,0,scrY,scrZ-.3);
-mesh(new THREE.PlaneGeometry(scrW,scrH),new THREE.MeshBasicMaterial({map:ledT,toneMapped:false}),0,scrY,scrZ-.04,scene,false);
-box('screenleg',M.black,.5,.7,.5,-scrW/2+2,SH+.35,scrZ-.3);box('screenleg',M.black,.5,.7,.5,scrW/2-2,SH+.35,scrZ-.3);
-// decorative fins
-for(const s of[-1,1])for(let i=0;i<7;i++){const x=s*(14.3+i*1.25),h=9.5-i*.95,z=-47.6+i*.35;box('fin',M.black,.16,h,1,x,SH+h/2,z,s*.35);box('finled',M.led,.04,h-.2,.04,x+s*.09,SH+h/2,z+.48,s*.35,{cast:false});}
-// side screens on own towers
-const sideMat=new THREE.MeshBasicMaterial({map:sideT,toneMapped:false});
-for(const s of[-1,1]){const cx=s*34,cz=-40,ry=-s*.32;withFrame(cx,cz,ry,()=>{tower(-5,0,12.2,.42);tower(5,0,12.2,.42);truss(fp(-5,12.2,0),fp(5,12.2,0),.42);box('sframe',M.black,9.6,5.9,.4,0,7.7,.35);});
- const m=mesh(new THREE.PlaneGeometry(9,5.4),sideMat,cx,7.7,cz,scene,false);m.rotation.y=ry;m.position.add(V(Math.sin(ry)*.6,0,Math.cos(ry)*.6));
- // ballast
- withFrame(cx,cz,ry,()=>{box('ballast',M.concrete,1.6,.5,1.6,-5,.25,1.2);box('ballast',M.concrete,1.6,.5,1.6,5,.25,1.2);});}
-// roof truss grid
-const RT=15.5,RX=25.5,RZF=-35.2,RZB=-49.2,RZM=-42.2;
-for(const x of[-RX,RX])for(const z of[RZF,RZB]){tower(x,z,RT,.55);box('ballast',M.concrete,1.8,.5,1.8,x,.25,z);}
-truss(V(-RX-3,RT,RZF),V(RX+3,RT,RZF),.55);truss(V(-RX,RT,RZB),V(RX,RT,RZB),.55);truss(V(-RX,RT,RZM),V(RX,RT,RZM),.5);
-truss(V(-RX,RT,RZB),V(-RX,RT,RZF),.55);truss(V(RX,RT,RZB),V(RX,RT,RZF),.55);
-// line arrays
-for(const s of[-1,1]){const x=s*(RX+2.2);member('cable',M.black,V(x-.4,RT-.3,RZF),V(x-.4,RT-2.2,RZF),.015);member('cable',M.black,V(x+.4,RT-.3,RZF),V(x+.4,RT-2.2,RZF),.015);
- let y=RT-2.3,z=RZF,ang=0;for(let i=0;i<10;i++){ang+=i<3?.02:.06;box('la',M.speaker,1.2,.36,.7,x,y,z,s*-.18,{});box('lag',M.grille,1.16,.3,.02,x+Math.sin(s*-.18)*.36,y,z+.36,s*-.18);y-=.37*Math.cos(ang);z+=.37*Math.sin(ang);}
- // subs and front fills
- for(let i=0;i<3;i++)box('sub',M.speaker,1.6,.9,1.1,s*23.6,.45+i*.9,-33.6);box('subg',M.grille,1.5,2.6,.02,s*23.6,1.35,-33.04,0,{cast:false});
- for(let i=0;i<2;i++)box('ff',M.speaker,.6,.35,.4,s*(4+i*8),SH+.2,SZ1+.25,0);
-}
-// stage spot washes
+mesh(new THREE.BoxGeometry(SW*2+.06,.06,SZ1-SZ0+.06),M.deck,0,SH+.01,(SZ0+SZ1)/2);
+const RW=f(15),RZ1=f(-130);
+mesh(new THREE.BoxGeometry(RW,SH-.02,RZ1-SZ1),M.fabric,0,SH/2,(SZ1+RZ1)/2);
+mesh(new THREE.BoxGeometry(RW+.06,.06,RZ1-SZ1+.04),M.deck,0,SH+.01,(SZ1+RZ1)/2);
+for(const s of[-1,1]){box('led',M.led,SW-RW/2,.07,.06,s*(RW/2+(SW-RW/2)/2),SH-.06,SZ1+.04,0,{cast:false});box('led',M.led,.06,.07,RZ1-SZ1,s*(RW/2+.03),SH-.06,(SZ1+RZ1)/2,0,{cast:false});}
+box('led',M.led,RW,.07,.06,0,SH-.06,RZ1+.04,0,{cast:false});
+for(const x of[-5.2,-4,-2.9,2.9,4,5.2]){cyl('par',M.black,.12,.22,x,SH+.15,SZ1+.35);cyl('parlens',M.lens,.09,.02,x,SH+.27,SZ1+.35,{cast:false});}
+// side stairs (down to the main area) and rear stairs (to backstage)
+const stepN=8,run=f(10)/stepN;
+for(const s of[-1,1])for(let i=0;i<stepN;i++){const h=SH*(1-i/stepN);box('stair',M.deck,run,h,f(5),s*(SW+run*(i+.5)),h/2,f(-160));box('stairled',M.led,.03,.02,f(5),s*(SW+run*(i+1)),h+.01,f(-160),0,{cast:false});}
+for(const s of[-1,1])for(const dz of[-f(2.4),f(2.4)]){member('rail',M.metal,V(s*SW,SH+1,f(-160)+dz),V(s*(SW+f(10)),1,f(-160)+dz),.03);member('rail',M.metal,V(s*(SW+f(10)),0,f(-160)+dz),V(s*(SW+f(10)),1,f(-160)+dz),.025);}
+for(let i=0;i<6;i++){const h=SH*(1-i/6);box('stair',M.deck,f(5),h,f(1),f(-10),h/2,SZ0-f(.5)-i*f(1));}
+// the single LED screen on the stage: 29 × 22 ft
+const ledC=canvas(1024,777),ledX=ledC.getContext('2d'),ledT=ctex(ledC);
+const scrW=f(29),scrH=f(22),scrY=SH+.32+scrH/2,scrZ=f(-166);
+mesh(new THREE.BoxGeometry(scrW+.4,scrH+.4,.45),M.black,0,scrY,scrZ-.25);
+mesh(new THREE.PlaneGeometry(scrW,scrH),new THREE.MeshBasicMaterial({map:ledT,toneMapped:false}),0,scrY,scrZ-.02,scene,false);
+for(const s of[-1,1]){box('screenleg',M.black,.5,.34,1.4,s*(scrW/2-1.2),SH+.17,scrZ-.25);member('brace',M.darkMetal,V(s*(scrW/2-1.2),SH,scrZ-1.6),V(s*(scrW/2-1.2),scrY+1,scrZ-.5),.05);}
+// decorative fins either side of the screen
+for(const s of[-1,1])for(let i=0;i<3;i++){const x=s*(f(15.6)+i*.5),h=4.3-i*.6;box('fin',M.black,.14,h,.7,x,SH+h/2,f(-166.5)+i*.3,s*.3);box('finled',M.led,.04,h-.2,.04,x+s*.08,SH+h/2,f(-166.5)+i*.3+.34,s*.3,{cast:false});}
+// lighting truss (goal-post) with line arrays
+const RT=f(34),RXF=f(22),RZF=f(-143),RZB=f(-169),RZM=f(-156);
+for(const x of[-RXF,RXF])for(const z of[RZF,RZB]){tower(x,z,RT,.5);box('ballast',M.concrete,1.4,.45,1.4,x,.225,z);}
+truss(V(-f(27),RT,RZF),V(f(27),RT,RZF),.5);truss(V(-RXF,RT,RZB),V(RXF,RT,RZB),.5);truss(V(-RXF,RT,RZM),V(RXF,RT,RZM),.45);
+truss(V(-RXF,RT,RZB),V(-RXF,RT,RZF),.5);truss(V(RXF,RT,RZB),V(RXF,RT,RZF),.5);
+for(const s of[-1,1]){const x=s*f(25.5);member('cable',M.black,V(x-.35,RT-.28,RZF),V(x-.35,RT-1.8,RZF),.015);member('cable',M.black,V(x+.35,RT-.28,RZF),V(x+.35,RT-1.8,RZF),.015);
+ let y=RT-1.9,z=RZF,ang=0;for(let i=0;i<8;i++){ang+=i<3?.02:.06;box('la',M.speaker,1.1,.34,.64,x,y,z,s*-.12);box('lag',M.grille,1.06,.28,.02,x+Math.sin(s*-.12)*.33,y,z+.33,s*-.12);y-=.35*Math.cos(ang);z+=.35*Math.sin(ang);}
+ for(let i=0;i<2;i++)box('sub',M.speaker,1.5,.85,1.1,s*f(28.5),.43+i*.86,f(-146));box('subg',M.grille,1.4,1.6,.02,s*f(28.5),.86,f(-146)+.56,0,{cast:false});}
 const stageSpots=[];
-for(const[x,c]of[[-12,0xffe2b0],[0,0xffffff],[12,0xffe2b0]]){const sp=new THREE.SpotLight(c,2.2,90,.42,.6,1.2);sp.position.set(x,RT-.6,RZF);sp.target.position.set(x*.6,SH,-41);scene.add(sp,sp.target);stageSpots.push(sp);}
-const screenGlow=new THREE.PointLight(0xffc98a,1.4,60,1.6);screenGlow.position.set(0,8,-40);scene.add(screenGlow);
-
-// moving heads with beams
+for(const[x,c]of[[-3.5,0xffe2b0],[0,0xffffff],[3.5,0xffe2b0]]){const sp=new THREE.SpotLight(c,2.2,60,.5,.6,1.2);sp.position.set(x,RT-.5,RZF);sp.target.position.set(x*.6,SH,f(-152));scene.add(sp,sp.target);stageSpots.push(sp);}
+const screenGlow=new THREE.PointLight(0xffc98a,1.2,40,1.6);screenGlow.position.set(0,6,f(-140));scene.add(screenGlow);
 const beamVS='varying float vY;varying vec3 vN;varying vec3 vV;void main(){vY=uv.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
 const beamFS='uniform vec3 col;uniform float op;varying float vY;varying vec3 vN;varying vec3 vV;void main(){float f=pow(abs(dot(vN,vV)),1.6);float a=pow(vY,2.4)*f*op;gl_FragColor=vec4(col*a,a);}';
 const beamGeo=new THREE.ConeGeometry(2.4,34,28,1,true);beamGeo.translate(0,-17,0);
@@ -497,28 +519,35 @@ function movingHead(x,y,z,hang,col,ph){const g=new THREE.Group();g.position.set(
  if(!hang)tilt.rotation.x=PI;
  heads.push({yoke,tilt,hang,ph,bm});}
 const BCOL=[0xffe0a8,0xffffff,0xffc070,0xbfd8ff];
-for(let i=0;i<8;i++)movingHead(-21+i*6,RT-.32,RZF,true,BCOL[i%4],i*.7);
-for(let i=0;i<6;i++)movingHead(-17.5+i*7,RT-.3,RZM,true,BCOL[(i+1)%4],i*1.1+3);
-for(let i=0;i<6;i++){const x=(i<3?-1:1)*(15.5+(i%3)*2.6);movingHead(x,SH+.06,-36.2,false,0xffffff,i*.9);}
+for(let i=0;i<6;i++)movingHead(-5.4+i*2.16,RT-.32,RZF,true,BCOL[i%4],i*.7);
+for(let i=0;i<4;i++)movingHead(-4.5+i*3,RT-.3,RZM,true,BCOL[(i+1)%4],i*1.1+3);
+for(const x of[-5.3,-3.8,3.8,5.3])movingHead(x,SH+.06,f(-142.5),false,0xffffff,x);
 
-// backstage
-for(let i=0;i<4;i++)box('cont',M.container,6,2.6,2.44,-21+i*8.5,1.3,-55.6);
-box('gen',M.darkMetal,4,2.2,1.8,22,1.1,-55.4);box('gen',M.darkMetal,4,2.2,1.8,27.5,1.1,-55.4);
+/* ---------- backstage / service area (300 × 30 ft) ---------- */
+for(let i=0;i<3;i++)box('cont',M.container,6,2.6,2.44,f(-125)+i*7,1.3,f(-190));
+box('gen',M.darkMetal,4,2.2,1.8,f(70),1.1,f(-192));box('gen',M.darkMetal,4,2.2,1.8,f(90),1.1,f(-192));
+box('grn',M.white,9,3,5.6,f(125)-4.5,1.5,f(-186));box('grnroof',M.darkMetal,9.4,.22,6,f(125)-4.5,3.1,f(-186));
+box('prod',M.white,6,2.8,4,f(-40),1.4,f(-187));box('prodroof',M.darkMetal,6.3,.2,4.3,f(-40),2.9,f(-187));
+PINS.push({t:'Artist green room',p:V(f(125)-4.5,4.4,f(-186)),k:'g',small:1});
+PINS.push({t:'Production office',p:V(f(-40),4.2,f(-187)),k:'g',small:1});
 
-/* ---------- venue towers & FOH ---------- */
-const towerSpots=[];
-for(const s of[-1,1]){const p=arcPt(81,s*.47);tower(p.x,p.z,12,.5);box('ballast',M.concrete,2,.5,2,p.x,.25,p.z);
- box('tplat',M.darkMetal,1.6,.12,1.6,p.x,12.1,p.z);for(let i=0;i<4;i++)box('la',M.speaker,1,.34,.6,p.x,10.8-i*.36,p.z-.55,0);
- for(const dx of[-.45,.45]){box('flood',M.black,.6,.5,.25,p.x+dx,12.6,p.z-.5,0);box('floodl',M.ledCool,.5,.4,.02,p.x+dx,12.6,p.z-.64,0,{cast:false});}
- const sp=new THREE.SpotLight(0xdfe8ff,1.3,160,.62,.75,1);sp.position.set(p.x,12.6,p.z-.6);sp.target.position.set(-s*6,0,-12);scene.add(sp,sp.target);towerSpots.push(sp);}
-// FOH
-{const z=19;box('foh',M.darkMetal,7,.4,4.4,0,.2,z);box('fohdesk',M.counter,4.4,.9,1.1,0,.85,z-.4);box('fohdesk2',M.black,4.2,.06,.9,0,1.33,z-.4,0,{});
- for(const[x,zz]of[[-3.3,z-2],[3.3,z-2],[-3.3,z+2],[3.3,z+2]])cyl('post',M.metal,.05,3.2,x,2,zz);
- const roof=mesh(new THREE.ConeGeometry(4.6,1.4,4,1),M.tentRoof,0,4.3,z);roof.rotation.y=PI/4;roof.scale.set(1,1,.66);
- for(let x=-3.5;x<=3.5;x+=1)box('fohbar',M.metal,.05,1,.05,x,.9,z+2.2);box('fohbar',M.metal,7,.05,.05,0,1.4,z+2.2);}
+/* ---------- stalls: S1–S10 each side, 10 ft wide ---------- */
+const stallRoof=std(0xf4f1ea,.8,0,{side:THREE.DoubleSide});
+for(const s of[-1,1])for(let i=0;i<10;i++){const cz=f(-130+26*i+13);
+ withFrame(s*f(145),cz,-s*PI/2,()=>{const W=f(26)-.35,D=f(10)-.25;
+  box('stfl',M.deck,W,.12,D,0,.06,0);box('stwall',M.white,W,2.7,.08,0,1.35,-D/2+.04);
+  for(const x of[-W/2+.04,W/2-.04])box('stside',M.white,.08,2.7,D,x,1.35,0);
+  box('stroof',stallRoof,W+.25,.08,D+.35,0,2.86,.1,0,{});
+  box('stcount',M.counter,W-.8,.95,.55,0,.48,D/2-.45);box('sttop',M.white,W-.7,.04,.62,0,.97,D/2-.45);
+  for(const x of[-W/2+.1,W/2-.1])cyl('stpost',M.metal,.04,2.8,x,1.4,D/2-.05);
+  box('stled',M.led,W-.4,.04,.04,0,2.34,D/2-.02,0,{cast:false});
+  const lbl='S'+(i+1),t=ctex(signCanvas(512,64,(x,w,h)=>{x.fillStyle='#202125';x.fillRect(0,0,w,h);x.fillStyle='#dcbd7c';x.fillRect(0,h-5,w,5);x.fillStyle='#fff';x.font='700 38px Inter';x.textAlign='center';x.textBaseline='middle';x.fillText('STALL  '+lbl,w/2,h/2);}));
+  const fm=std(0xffffff,.5,0,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.5});
+  const fa=new THREE.Mesh(new THREE.PlaneGeometry(W-.3,.5),fm);fa.applyMatrix4(FR.clone().multiply(mtx(0,2.58,D/2+.03)));scene.add(fa);
+  box('stfasb',M.black,W-.2,.6,.05,0,2.58,D/2);});}
+for(const s of[-1,1])PINS.push({t:'Stalls S1–S10 · 10 ft wide',p:V(s*f(145),4,f(-5)),k:'d'});
 
 /* ---------- fence, gates, exits ---------- */
-const FX=62,FZ0=-58,FZ1=80;
 const fenceC=(()=>{const c=canvas(128,128),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,128,128);x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<=128;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke();}return c;})();
 const fenceT=new THREE.CanvasTexture(fenceC);fenceT.wrapS=fenceT.wrapT=THREE.RepeatWrapping;fenceT.repeat.set(4,2.5);
 const fenceCloth=std(0x26282c,.95,0,{side:THREE.DoubleSide});
@@ -529,22 +558,20 @@ function fenceRun(x0,z0,x1,z1,gaps){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L
    const px=x0+dx*(a+pl*i),pz=z0+dz*(a+pl*i);box('fpost',M.metal,.06,2.2,.06,px,1.1,pz);box('ffoot',M.concrete,.25,.14,.7,px,.07,pz,ry);}
   const px=x0+dx*b,pz=z0+dz*b;box('fpost',M.metal,.06,2.2,.06,px,1.1,pz);box('ffoot',M.concrete,.25,.14,.7,px,.07,pz,ry);}}
 const GATES=[
- {id:'A',zone:'vvip',side:'R',c:-26,w:7,title:'GATE A · VVIP ENTRY',lanes:2},
- {id:'B',zone:'vip',side:'R',c:-12,w:7,title:'GATE B · VIP ENTRY',lanes:2},
- {id:'C',zone:'family',side:'L',c:3,w:9,title:'GATE C · FAMILY ENTRY',lanes:3},
- {id:'D',zone:'general',side:'B',c:0,w:24,title:'GATE D · GENERAL ENTRY',lanes:8},
+ {id:'A',zone:'vvip',side:'B',c:f(135),w:f(10),title:'GATE A · VVIP',lanes:1,counters:false},
+ {id:'B',zone:'vip',side:'B',c:f(-135),w:f(10),title:'GATE B · VIP',lanes:1,counters:false},
+ {id:'C',zone:'family',side:'B',c:0,w:f(10),title:'GATE C · FAMILY',lanes:2,counters:false},
+ {id:'D1',zone:'general',side:'B',c:f(-60),w:f(26),title:'GATE D1 · GENERAL',lanes:4},
+ {id:'D2',zone:'general',side:'B',c:f(60),w:f(26),title:'GATE D2 · GENERAL',lanes:4},
 ];
-const EXITS=[{side:'L',c:-22},{side:'L',c:48},{side:'R',c:30},{side:'R',c:58},{side:'B',c:-46},{side:'B',c:46},{side:'F',c:40}];
+const EXITS=[{side:'L',c:f(-150)},{side:'R',c:f(-150)},{side:'L',c:f(175)},{side:'R',c:f(175)}];
 const sideOf=(side,c)=>side==='R'?{x:FX,z:c,ry:-PI/2}:side==='L'?{x:-FX,z:c,ry:PI/2}:side==='B'?{x:c,z:FZ1,ry:PI}:{x:c,z:FZ0,ry:0};
-const gapsFor=side=>[...GATES.filter(g=>g.side===side).map(g=>[g.c,g.w]),...EXITS.filter(e=>e.side===side).map(e=>[e.c,5]),...(side==='F'?[[-30,7]]:[])];
-// runs: param distance from start; convert
+const gapsFor=side=>[...GATES.filter(g=>g.side===side).map(g=>[g.c,g.w+.2]),...EXITS.filter(e=>e.side===side).map(e=>[e.c,f(18)]),...(side==='F'?[[f(-100),6]]:[])];
 fenceRun(FX,FZ0,FX,FZ1,gapsFor('R').map(([c,w])=>[c-FZ0,w]));
 fenceRun(-FX,FZ0,-FX,FZ1,gapsFor('L').map(([c,w])=>[c-FZ0,w]));
 fenceRun(-FX,FZ1,FX,FZ1,gapsFor('B').map(([c,w])=>[c+FX,w]));
 fenceRun(-FX,FZ0,FX,FZ0,gapsFor('F').map(([c,w])=>[c+FX,w]));
-
 function bannerTex(text,color){return ctex(signCanvas(1024,160,(x,w,h)=>{x.fillStyle='#1f2024';x.fillRect(0,0,w,h);x.fillStyle=color;x.fillRect(0,0,26,h);x.fillRect(w-26,0,26,h);x.fillStyle='#fff';fit(x,text,700,64,w-110);x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2+3);}));}
-const PINS=[];
 function gate(g){const z=ZM[g.zone],o=sideOf(g.side,g.c);
  withFrame(o.x,o.z,o.ry,()=>{const hw=g.w/2+.4,H=5.6;
   tower(-hw,0,H,.4);tower(hw,0,H,.4);truss(fp(-hw,H,0),fp(hw,H,0),.4);
@@ -565,9 +592,9 @@ function gate(g){const z=ZM[g.zone],o=sideOf(g.side,g.c);
   for(let q=0;q<4;q++)cyl('stan',M.metal,.03,1,g.w/2-.05,.5,-1.5-q*1.6);
   for(let i=0;i<=n;i++){const lx=-g.w/2+lw*i;member('rope',M.rope,fp(lx+(i===0?.05:i===n?-.05:0),.92,-1.5),fp(lx+(i===0?.05:i===n?-.05:0),.92,-6.3),.02);}
   // ticket counters
-  const cw=Math.min(3,g.w/3);for(const s of g.w>12?[-1,-.35,.35,1]:[-1,1]){const cx=s*(g.w/2-cw/2);box('tcount',M.counter,cw,1.05,.8,cx,.53,8.2);box('tctop',M.white,cw+.1,.05,.9,cx,1.08,8.2);
+  if(g.counters!==false){  const cw=Math.min(3,g.w/3);for(const s of g.w>12?[-1,-.35,.35,1]:[-1,1]){const cx=s*(g.w/2-cw/2);box('tcount',M.counter,cw,1.05,.8,cx,.53,8.2);box('tctop',M.white,cw+.1,.05,.9,cx,1.08,8.2);
    for(const px of[-cw/2+.05,cw/2-.05])for(const pz of[7.8,8.9])cyl('tcpost',M.metal,.035,2.6,cx+px,1.3,pz);
-   box('tcroof'+g.zone,new THREE.MeshStandardMaterial({color:new THREE.Color(z.color),roughness:.8}),cw+.4,.12,1.6,cx,2.66,8.35);}
+   box('tcroof'+g.zone,new THREE.MeshStandardMaterial({color:new THREE.Color(z.color),roughness:.8}),cw+.4,.12,1.6,cx,2.66,8.35);}}
   PINS.push({t:'Gate '+g.id+' · '+(g.zone==='general'?'General':z.name)+' entry',p:fp(0,H+.6,0),k:'g',zone:g.zone});
   PINS.push({t:'Security & ticket check',p:fp(g.w/2-1,2.9,6.5),k:'g',small:1,zone:g.zone});
  });}
@@ -576,20 +603,24 @@ function exitSign(e){const o=sideOf(e.side,e.c);withFrame(o.x,o.z,o.ry,()=>{for(
   const t=ctex(signCanvas(512,128,(x,w,h)=>{x.fillStyle='#13a04a';x.fillRect(0,0,w,h);x.fillStyle='#fff';fit(x,'EMERGENCY EXIT',700,50,w-40);x.textAlign='center';x.textBaseline='middle';x.fillText('EMERGENCY EXIT',w/2,h/2+2);}));
   const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});const a=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.55),m),b=a.clone();a.applyMatrix4(FR.clone().multiply(mtx(0,3.15,.06)));b.applyMatrix4(FR.clone().multiply(mtx(0,3.15,-.06,PI)));scene.add(a,b);
   box('xtop',M.metal,5.5,.05,.05,0,3.4,0);PINS.push({t:'Emergency exit',p:fp(0,3.9,0),k:'x'});});}
-EXITS.forEach(exitSign);
-PINS.push({t:'Production access',p:V(-30,3,FZ0),k:'g',small:1});
+PINS.push({t:'Service access',p:V(f(-100),3,FZ0),k:'g',small:1});
+// floodlights on top of the general gates wash the standing area
+const towerSpots=[];
+for(const s of[-1,1]){const x=s*f(60);for(const dx of[-1.2,1.2]){box('flood',M.black,.6,.5,.3,x+dx,6.15,FZ1-.3,0);box('floodl',M.ledCool,.5,.4,.02,x+dx,6.15,FZ1-.46,0,{cast:false});}
+ const sp=new THREE.SpotLight(0xdfe8ff,1.3,140,.7,.8,1);sp.position.set(x,6.3,FZ1-.5);sp.target.position.set(s*f(55),0,f(20));scene.add(sp,sp.target);towerSpots.push(sp);}
 
-/* ---------- routes (zone coloured carpets + flow chevrons) ---------- */
+/* ---------- entry routes ---------- */
 const routeGroup=new THREE.Group();scene.add(routeGroup);
 const chevC=signCanvas(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=18;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(30,92);x.lineTo(64,40);x.lineTo(98,92);x.stroke();});
 const chevT=new THREE.CanvasTexture(chevC);
 const chevMats=[];
 const ROUTES=[
- {zone:'vvip',pts:[[FX+8,-26],[14.4,-26]],w:3.2},
- {zone:'vip',pts:[[FX+8,-12],[20.6,-12]],w:3.2},
- {zone:'family',pts:[[-FX-8,3],[-27.9,3]],w:3.6},
- {zone:'general',pts:[[0,FZ1+10],[0,56.4]],w:9},
-];
+ {zone:'vvip',pts:[[135,212],[135,-118],[14.5,-118],[14.5,-121.4]],w:f(5)},
+ {zone:'vip',pts:[[-135,212],[-135,-118],[-14.5,-118],[-14.5,-121.4]],w:f(5)},
+ {zone:'family',pts:[[0,212],[0,-94.6]],w:f(6)},
+ {zone:'general',pts:[[-60,212],[-60,166]],w:f(14)},
+ {zone:'general',pts:[[60,212],[60,166]],w:f(14)},
+].map(r=>({...r,pts:r.pts.map(([x,z])=>[f(x),f(z)])}));
 ROUTES.forEach(r=>{const z=ZM[r.zone],col=new THREE.Color(z.color);
  const pm=std(col.clone().lerp(new THREE.Color(0x222222),.15),.95,0,{map:carpetT,emissive:col.clone(),emissiveIntensity:.06});
  const cm=new THREE.MeshBasicMaterial({color:col.clone().lerp(new THREE.Color(0xffffff),.5),map:chevT,transparent:true,opacity:.9,depthWrite:false,toneMapped:false});chevMats.push(cm);
@@ -600,61 +631,40 @@ ROUTES.forEach(r=>{const z=ZM[r.zone],col=new THREE.Color(z.color);
   const n=Math.floor(L/2.6);for(let k=0;k<n;k++){const c=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),cm);c.rotation.set(-PI/2,0,PI);c.position.set(0,.01,-L/2+1.6+k*2.6);c.userData.k=k;g.add(c);}
   z.mats.push({m:pm,c:pm.color.clone()});
  }});
-// general walkways (neutral pavers) — cross aisle + sides
-const paverT=ctex(paverC);paverT.wrapS=paverT.wrapT=THREE.RepeatWrapping;
-function walk(x,z,w,d,ry=0){const t=paverT.clone();t.needsUpdate=true;t.repeat.set(w/2.4,d/2.4);const m=mesh(new THREE.PlaneGeometry(w,d),std(0xffffff,.9,0,{map:t}),x,.06,z,scene,false);m.rotation.set(-PI/2,0,ry);m.rotation.order='YXZ';m.rotation.set(-PI/2,ry,0);}
-walk(0,66,40,10);walk(-44.5,66,26,10);walk(44.5,66,26,10);
-walk(56,3,10,114);walk(-56,3,10,114);
 
-/* ---------- facilities ---------- */
-function pagoda(x,z,w,d,h,roofMat,label,counter=true){for(const[px,pz]of[[-w/2,-d/2],[w/2,-d/2],[-w/2,d/2],[w/2,d/2]])cyl('tpost',M.metal,.05,h,x+px,h/2,z+pz);
- const r=mesh(new THREE.ConeGeometry(Math.SQRT1_2,1,4,1),roofMat,x,h+.6,z);r.rotation.y=PI/4;r.scale.set(w,1.3,d);
- if(counter)box('stall',M.counter,w*.9,1,.7,x,.5,z+d/2-.4);if(label)PINS.push({t:label,p:V(x,h+1.6,z),k:'g',small:1});}
-for(let i=0;i<5;i++)pagoda(-55+i*5.6,66,4.4,4.4,2.6,M.tentRoof,i===2?'Food & beverage court':null);
-for(let i=0;i<8;i++){box('loo',M.rest,1.3,2.4,1.3,30+i*1.6,1.2,67.4);box('looroof',M.white,1.35,.08,1.35,30+i*1.6,2.44,67.4);}
-for(let i=0;i<6;i++){box('loo',M.rest,1.3,2.4,1.3,48+i*1.6,1.2,67.4);box('looroof',M.white,1.35,.08,1.35,48+i*1.6,2.44,67.4);}
-PINS.push({t:'Restrooms',p:V(44,3.4,67.4),k:'g',small:1});
-pagoda(-47,-10,6,6,2.8,M.tentRoof,'First aid & family care');
-// VVIP lounge (glass pavilion)
-{const x0=42,x1=56,z0=-48,z1=-34,h=3.4;box('lfloor',M.deck,x1-x0,.25,z1-z0,(x0+x1)/2,.125,(z0+z1)/2);
- box('lroof',M.white,x1-x0+.8,.35,z1-z0+.8,(x0+x1)/2,h+.2,(z0+z1)/2);box('lfas',M.gold,x1-x0+.84,.08,z1-z0+.84,(x0+x1)/2,h+.02,(z0+z1)/2,0,{cast:false});
- for(let x=x0;x<=x1;x+=2)for(const z of[z0,z1])box('lmul',M.black,.08,h,.08,x,h/2,z);for(let z=z0;z<=z1;z+=2)for(const x of[x0,x1])box('lmul',M.black,.08,h,.08,x,h/2,z);
- const gm=M.glass;for(const[w,d,x,z]of[[x1-x0,.04,(x0+x1)/2,z0],[x1-x0,.04,(x0+x1)/2,z1],[.04,z1-z0,x0,(z0+z1)/2],[.04,z1-z0,x1,(z0+z1)/2]]){const m=mesh(new THREE.BoxGeometry(w,h-.3,d),gm,x,h/2+.1,z,scene,false);}
- for(let i=0;i<4;i++)for(let j=0;j<2;j++){box('sofa',std(0xe9dcc0,.6,0),2.2,.45,.9,x0+3+i*3,.47,z0+4+j*6);box('ctab',tableTop,1,.05,.6,x0+3+i*3,.55,z0+5.2+j*6);}
- PINS.push({t:'VVIP hospitality lounge',p:V(49,5,-41),k:'g',small:1,zone:'vvip'});
- // carpet link lounge -> route
- walk(49,-30.2,3,7.6);}
-// artist green room
-{box('grn',M.white,12,3,10,-49,1.5,-41);box('grnroof',M.darkMetal,12.6,.25,10.6,-49,3.1,-41);PINS.push({t:'Artist green room',p:V(-49,4.6,-41),k:'g',small:1});}
-PINS.push({t:'Front-of-house mix',p:V(0,5.6,19),k:'g',small:1});
-PINS.push({t:'Main stage',p:V(0,SH+scrH+3.4,-46),k:'s'});
+/* ---------- plan dimensions (labels) ---------- */
+PINS.push({t:'Main stage · 40 × 30 ft · 6 ft high',p:V(0,scrY+scrH/2+1.6,f(-158)),k:'s'});
+PINS.push({t:'LED screen · 29 × 22 ft',p:V(f(-10),scrY,scrZ+.2),k:'d'});
+PINS.push({t:'Ramp · 15 × 10 ft · 6 ft high',p:V(0,SH+.5,f(-135)),k:'d'});
+PINS.push({t:'15 ft',p:V(0,.6,f(-122.5)),k:'d'});
+PINS.push({t:'5 ft gap',p:V(f(-12),.6,f(-92.5)),k:'d'});
+PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(60)),k:'d'});
+PINS.push({t:'Backstage / service · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d'});
+for(const s of[-1,1])PINS.push({t:'Walking corridor · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d'});
+PINS.push({t:'Rear open area · 35 ft',p:V(f(-30),1.4,f(182.5)),k:'d'});
+PINS.push({t:'Standing block · 125 × 255 ft',p:V(f(67.5),1.4,f(100)),k:'d'});
 
 /* ---------- palms ---------- */
 function mergeGeos(gs){gs=gs.map(g=>g.index?g.toNonIndexed():g);let n=0;gs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;gs.forEach(g=>{g=g.index?g.toNonIndexed():g;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count;});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));return r;}
 const trunkGeo=(()=>{const pts=[];for(let i=0;i<=8;i++){const t=i/8;pts.push(V(Math.sin(t*1.4)*.9*t,t*10,0));}const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.2,7,false);const p=g.attributes.position;for(let i=0;i<p.count;i++){}return g;})();
 const frondGeo=(()=>{const gs=[];for(let f=0;f<11;f++){const g=new THREE.PlaneGeometry(1,4.6,1,8);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+2.3,t=y/4.6;p.setX(i,p.getX(i)*(.25+Math.sin(t*PI)*.9));p.setY(i,y);p.setZ(i,-(t*t)*2.2);}g.computeVertexNormals();g.rotateX(-1.05+(f%2)*.25);g.rotateY(f/11*PI*2);g.translate(.9,10,0);gs.push(g);}return mergeGeos(gs);})();
-for(let i=0;i<64;i++){let x,z;const side=i%4;if(side===0){x=rnd(-140,-70);z=rnd(-100,120);}else if(side===1){x=rnd(70,140);z=rnd(-100,120);}else if(side===2){x=rnd(-100,100);z=rnd(92,150);}else{x=rnd(-100,100);z=rnd(-120,-66);}
- if(Math.abs(z+26)<8&&x>60||Math.abs(z+12)<8&&x>60||Math.abs(z-3)<9&&x<-60||Math.abs(x)<16&&z>80)continue;
+for(let i=0;i<70;i++){let x,z;const side=i%4;if(side===0){x=rnd(-120,-54);z=rnd(-90,95);}else if(side===1){x=rnd(54,120);z=rnd(-90,95);}else if(side===2){x=rnd(-90,90);z=rnd(78,130);}else{x=rnd(-90,90);z=rnd(-120,-68);}
  const s=rnd(.85,1.25),ry=rnd(0,PI*2);addI('trunk',trunkGeo,M.trunk,mtx(x,0,z,ry,s,s,s));addI('frond',frondGeo,M.frond,mtx(x,0,z,ry,s,s,s));}
 
 flushI();
-loadBar.style.setProperty('--p','75%');
+
 
 /* ---------- LED content ---------- */
-function drawLED(t){const x=ledX,w=1024,h=434;const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0c0d12');g.addColorStop(1,'#1b1408');x.fillStyle=g;x.fillRect(0,0,w,h);
- x.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const cx=w*(.5+.45*Math.sin(t*.25+i*1.7)),cy=h*(.5+.4*Math.cos(t*.31+i*2.3)),r=h*(.5+.2*Math.sin(t+i));const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,i%2?'rgba(220,170,90,.35)':'rgba(255,230,190,.22)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,w,h);}
+function drawLED(t){const x=ledX,w=1024,h=777;const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0c0d12');g.addColorStop(1,'#1b1408');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const cx=w*(.5+.45*Math.sin(t*.25+i*1.7)),cy=h*(.5+.4*Math.cos(t*.31+i*2.3)),r=h*(.45+.2*Math.sin(t+i));const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,i%2?'rgba(220,170,90,.32)':'rgba(255,230,190,.2)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,w,h);}
  for(let i=0;i<14;i++){const xx=((t*40+i*90)%(w+200))-100;x.fillStyle='rgba(220,189,124,.06)';x.fillRect(xx,0,30,h);}
  x.globalCompositeOperation='source-over';
- if(logoImg.complete&&logoImg.naturalWidth){x.globalCompositeOperation='screen';x.drawImage(logoImg,w/2-92,14,184,184);x.globalCompositeOperation='source-over';}
- x.fillStyle='rgba(220,189,124,.55)';x.fillRect(w/2-90,318,180,2);
- x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='76px "DM Serif Display"';x.fillText('Uptown Confetti',w/2,270);
- x.fillStyle='#dcbd7c';x.font='600 24px Inter';x.fillText('31 December 2026  ·  6 PM onwards',w/2,350);x.fillStyle='rgba(255,255,255,.78)';x.font='500 21px Inter';x.fillText('Goldwins, Avinashi Road, Coimbatore',w/2,388);
- ledT.needsUpdate=true;
- const s=sideX,sw=640,sh=384;const sg=s.createLinearGradient(0,0,0,sh);sg.addColorStop(0,'#15161b');sg.addColorStop(1,'#241a0c');s.fillStyle=sg;s.fillRect(0,0,sw,sh);
- for(let i=0;i<4;i++){const cx=sw*(.5+.4*Math.sin(t*.4+i*1.9)),cy=sh*(.55+.3*Math.cos(t*.5+i));const rg=s.createRadialGradient(cx,cy,0,cx,cy,sh*.6);rg.addColorStop(0,'rgba(230,190,120,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=rg;s.fillRect(0,0,sw,sh);}
- if(logoImg.complete&&logoImg.naturalWidth){s.globalCompositeOperation='screen';s.drawImage(logoImg,sw/2-78,20,156,156);s.globalCompositeOperation='source-over';}
- s.fillStyle='#fff';s.textAlign='center';s.textBaseline='middle';s.font='50px "DM Serif Display"';s.fillText('Uptown Confetti',sw/2,232);s.font='600 18px Inter';s.fillStyle='#dcbd7c';s.fillText('31 DEC 2026  ·  6 PM ONWARDS',sw/2,284);s.fillStyle='rgba(255,255,255,.75)';s.font='500 16px Inter';s.fillText('Goldwins, Avinashi Road, Coimbatore',sw/2,316);
- s.fillStyle='#e0383b';s.beginPath();s.arc(36,34,9,0,7);s.fill();sideT.needsUpdate=true;}
+ if(logoImg.complete&&logoImg.naturalWidth){x.globalCompositeOperation='screen';x.drawImage(logoImg,w/2-170,36,340,340);x.globalCompositeOperation='source-over';}
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='104px "DM Serif Display"';x.fillText('Uptown Confetti',w/2,468);
+ x.fillStyle='rgba(220,189,124,.6)';x.fillRect(w/2-120,535,240,2);
+ x.fillStyle='#dcbd7c';x.font='600 36px Inter';x.fillText('31 December 2026  ·  6 PM onwards',w/2,595);
+ x.fillStyle='rgba(255,255,255,.8)';x.font='500 31px Inter';x.fillText('Goldwins, Avinashi Road, Coimbatore',w/2,650);
+ ledT.needsUpdate=true;}
 
 /* ---------- day / evening ---------- */
 const MODES={
@@ -674,15 +684,14 @@ setMode('night');
 /* ---------- UI: legend ---------- */
 const eyeOn='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const eyeOff='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
-$('#zlist').innerHTML=ZONES.map(z=>`<div class="zrow" id="row-${z.id}"><button class="zbtn" data-z="${z.id}"><i class="sw" style="background:${z.color}"></i><span><b>${z.name}</b><small>${z.count.toLocaleString('en-IN')} seats · ${z.gate}</small></span></button><span></span><button class="eye" data-eye="${z.id}" aria-label="Show or hide ${z.name}">${eyeOn}</button></div>`).join('');
-const total=ZONES.reduce((a,z)=>a+z.count,0);
+$('#zlist').innerHTML=ZONES.map(z=>`<div class="zrow" id="row-${z.id}"><button class="zbtn" data-z="${z.id}"><i class="sw" style="background:${z.color}"></i><span><b>${z.name}</b><small>${z.legend}</small></span></button><span></span><button class="eye" data-eye="${z.id}" aria-label="Show or hide ${z.name}">${eyeOn}</button></div>`).join('');
 
 let selected=null;
 function select(id,fly){selected=id;document.querySelectorAll('.zbtn').forEach(b=>b.classList.toggle('on',b.dataset.z===id));
  const card=$('#card');if(!id){card.classList.remove('show');return;}
  const z=ZM[id];if(!z.group.visible)toggleZone(id,true);
  $('#cSw').style.background=z.color;$('#cName').textContent=z.name;$('#cTag').textContent=z.tag;$('#cDesc').textContent=z.desc;
- $('#cStats').innerHTML=[[z.count.toLocaleString('en-IN'),'seats'],[z.rows,'rows'],[Math.round(z.rowStart-28)+' m','front row to stage']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#cStats').innerHTML=z.stats.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#cList').innerHTML=z.feats.map(f=>`<li>${f}</li>`).join('');card.classList.add('show');
  if(fly)flyTo(z.cam);}
 function toggleZone(id,force){const z=ZM[id];const v=force!==undefined?force:!z.group.visible;z.group.visible=v;const r=$('#row-'+id);r.classList.toggle('hid',!v);const e=r.querySelector('.eye');e.innerHTML=v?eyeOn:eyeOff;e.classList.toggle('off',!v);if(!v&&selected===id)select(null);}
@@ -693,10 +702,11 @@ function tog(id,fn){const b=$(id);b.onclick=()=>{b.classList.toggle('on');fn(b.c
 tog('#tRoutes',v=>routeGroup.visible=v);
 tog('#tLabels',v=>document.body.classList.toggle('nolabels',!v));
 tog('#tBeams',v=>beamsOn=v);
+tog('#tDims',v=>document.body.classList.toggle('nodims',!v));
 $('#mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
 
 /* ---------- pins ---------- */
-ZONES.forEach(z=>PINS.push({t:z.name,p:arcPt((z.r0+z.r1)/2,0,z.id==='vvip'?2.6:3),k:'z',zone:z.id,sub:z.count.toLocaleString('en-IN')+' seats'}));
+ZONES.forEach(z=>z.rects.forEach(rc=>PINS.push({t:z.name,p:V(f((rc[0]+rc[2])/2),z.id==='general'?2.6:1.9,f((rc[1]+rc[3])/2)),k:'z',zone:z.id,sub:z.pinSub})));
 const pinRoot=$('#pins');
 PINS.forEach(p=>{const d=document.createElement('div');d.className='pin '+p.k;const z=p.k==='z'?ZM[p.zone]:null;
  d.innerHTML=`<div class="in"><div class="lb">${z?`<i class="sw" style="background:${z.color}"></i>`:''}<span></span>${p.sub?`<em>${p.sub}</em>`:''}</div><div class="st"></div></div>`;d.querySelector('span').textContent=p.t;pinRoot.appendChild(d);p.el=d;});
@@ -704,7 +714,7 @@ const _v=V();
 function updatePins(){const w=innerWidth,h=innerHeight;const camD=camera.position.length();
  for(const p of PINS){_v.copy(p.p).project(camera);const vis=_v.z<1&&_v.x>-1.1&&_v.x<1.1&&_v.y>-1.1&&_v.y<1.1;
   if(p.zone&&!ZM[p.zone].group.visible&&p.k==='z'){p.el.style.display='none';continue;}
-  const dist=camera.position.distanceTo(p.p);const far=p.small?dist>(p.k==='g'&&p.t.startsWith('Security')?70:125):(p.k!=='z'&&dist>330);
+  const dist=camera.position.distanceTo(p.p);const far=p.small?dist>(p.k==='g'&&p.t.startsWith('Security')?55:110):(p.k==='d'?(dist>230||camera.position.y<22):(p.k!=='z'&&dist>300));
   if(!vis||far){p.el.style.display='none';continue;}p.el.style.display='';
   p.el.style.transform=`translate3d(${((_v.x+1)/2*w).toFixed(1)}px,${((1-_v.y)/2*h).toFixed(1)}px,0)`;
   p.el.style.zIndex=String(1000-Math.round(dist));
@@ -712,13 +722,14 @@ function updatePins(){const w=innerWidth,h=innerHeight;const camD=camera.positio
 
 /* ---------- camera views ---------- */
 const VIEWS={
- overview:{p:[-80,60,118],t:[0,0,2],fov:42},
- aerial:{p:[0,232,14],t:[0,0,12],fov:40},
- front:{p:[0,9,-2],t:[0,7.5,-44],fov:50},
- audience:{p:[15,1.25,44],t:[2,6,-44],fov:50},
- iso:{p:[300,250,310],t:[0,0,10],fov:18},
- stage:{p:[-26,9,-10],t:[0,7,-44],fov:48},
- routes:{p:[95,170,110],t:[0,0,8],fov:38},
+ overview:{p:[-50,40,64],t:[0,0,-12],fov:42},
+ aerial:{p:[0,206,8],t:[0,0,3],fov:40},
+ front:{p:[0,3.4,-22],t:[0,4.6,-50],fov:50},
+ audience:{p:[5,1.7,2],t:[0,4.5,-50],fov:50},
+ iso:{p:[185,155,190],t:[0,0,-2],fov:18},
+ stage:{p:[-15,6,-30],t:[0,4,-49],fov:48},
+ stalls:{p:[-28,9,14],t:[-43,1,-6],fov:50},
+ routes:{p:[62,118,88],t:[0,0,0],fov:38},
 };
 VIEWS.reset=VIEWS.overview;
 let tween=null;
@@ -731,16 +742,17 @@ const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(document.body.classList.contains('presenting'))return;
  mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);
- const hits=ray.intersectObjects(ZONES.filter(z=>z.group.visible).map(z=>z.carpet),false);select(hits.length?hits[0].object.userData.zone:null);});
-let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<80||e.buttons)return;hoverT=n;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);renderer.domElement.style.cursor=ray.intersectObjects(ZONES.filter(z=>z.group.visible).map(z=>z.carpet),false).length?'pointer':'grab';});
+ const hits=ray.intersectObjects(ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),false);select(hits.length?hits[0].object.userData.zone:null);});
+let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<80||e.buttons)return;hoverT=n;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);renderer.domElement.style.cursor=ray.intersectObjects(ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),false).length?'pointer':'grab';});
 
 /* ---------- presentation ---------- */
 const STEPS=[
- {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'One central stage faces four ticket zones arranged in curved rows, so every seat looks directly at the stage. Premium zones sit closest; each zone has its own gate, colour and route.',view:'overview',zone:null,facts:[[total.toLocaleString('en-IN'),'modelled seats'],['4','ticket zones'],['4 + 7','entry gates + emergency exits']]},
- {kick:'Main stage',title:'The stage and production',text:'An elevated 44 m stage with a 26 m central LED wall, two side screens, a full lighting truss with moving heads, hung line-array speakers and front stairs. The organiser’s logo runs on the LED wall and both side screens; alongside the event name, Uptown Confetti.',view:'stage',zone:null,facts:[['44 × 16 m','stage deck'],['26 × 11 m','LED backdrop'],['15.5 m','truss height']]},
- ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:[[z.count.toLocaleString('en-IN'),'seats'],[z.rows,'rows'],[Math.round(z.rowStart-28)+' m','front row to stage'],[z.gate,z.gateNote]]})),
- {kick:'Access & circulation',title:'Separate entries for every ticket type',text:'VVIP and VIP arrive on one side through Gates A and B, with private carpeted routes. Families use Gate C on the other side. General admission enters through Gate D, the main gate with eight screening lanes. Seven emergency exits sit around the perimeter.',view:'routes',zone:null,routes:true,facts:[['A · B','VVIP & VIP gates'],['C','family gate'],['D','main gate, 8 lanes'],['7','emergency exits']]},
- {kick:'Summary',title:'Four zones, one clear plan',text:'Gold for VVIP, ruby for VIP, teal for Family and blue for General admission. The same colours run through the seating, carpets, signage, gates and this legend.',view:'iso',zone:null,facts:ZONES.map(z=>[z.count.toLocaleString('en-IN'),z.name])},
+ {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['20','stalls'],['5 + 4','gates + emergency exits']]},
+ {kick:'Main stage',title:'Stage, ramp and LED screen',text:'A 40 × 30 ft stage at 6 ft high with a 15 × 10 ft ramp at the same height. One 29 × 22 ft LED screen stands on the stage under a lighting truss with moving heads and hung speakers. It shows the organiser’s logo and the event details.',view:'stage',zone:null,facts:[['40 × 30 ft','stage'],['15 × 10 ft','ramp'],['29 × 22 ft','LED screen'],['6 ft','stage height']]},
+ ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:[...z.stats,[z.gate,z.gateNote]]})),
+ {kick:'Stalls & corridors',title:'Stalls and walking corridors',text:'Ten 10 ft wide stalls, S1 to S10, line each side of the ground. They face a 10 ft walking corridor that runs the full length between the stalls and the main event area.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['10 ft','stall width'],['10 ft','corridor, both sides']]},
+ {kick:'Access & circulation',title:'Entries and circulation',text:'Everyone enters from the rear. VVIP (Gate A) and VIP (Gate B) walk the side corridors to their lounges. Families use Gate C and the 10 ft centre aisle. General admission enters through Gates D1 and D2 into the rear open area and on into the standing blocks. Four emergency exits sit on the side fences.',view:'routes',zone:null,routes:true,facts:[['A · B','VVIP & VIP'],['C','family'],['D1 · D2','general'],['4','emergency exits']]},
+ {kick:'Summary',title:'Four zones, one clear plan',text:'Gold for VVIP, ruby for VIP, teal for Family and blue for General admission. The same colours run through the seating, floors, signs, gates and routes.',view:'iso',zone:null,facts:ZONES.map(z=>[z.short,z.name])},
 ];
 let step=0,playing=null;
 $('#pDots').innerHTML=STEPS.map((s,i)=>`<button aria-label="Step ${i+1}" data-i="${i}"></button>`).join('');
@@ -765,7 +777,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('presenting'
 
 /* ---------- loop ---------- */
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-const clock=new THREE.Clock();let ledTick=0,viewOff=0;const bound=V(80,0,95);
+const clock=new THREE.Clock();let ledTick=0,viewOff=0;const bound=V(55,0,70);
 function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
  if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.d),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);camera.fov=tween.f0+(tween.f1-tween.f0)*e;camera.updateProjectionMatrix();if(k>=1){tween=null;controls.enabled=true;}}
  controls.target.x=Math.max(-bound.x,Math.min(bound.x,controls.target.x));controls.target.z=Math.max(-bound.z,Math.min(bound.z,controls.target.z));controls.target.y=Math.max(0,Math.min(20,controls.target.y));
