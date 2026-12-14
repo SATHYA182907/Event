@@ -601,14 +601,6 @@ for(const s of[-1,1])for(const zf of[-137.5,-132.5,-127.5]){const x=s*(RW/2-.22)
  const sp=new THREE.SpotLight(0xffe6bd,1.4,14,.32,.5,1.2);sp.position.copy(pos);sp.target.position.copy(aim.clone().add(dir.clone().multiplyScalar(2)));scene.add(sp,sp.target);rampSpots.push(sp);}
 PINS.push({t:'Ramp focus lights · 3 each side',p:V(-RW/2-1.2,SH+.5,f(-127)),k:'g',small:1});
 
-/* ---------- backstage / service area (300 × 30 ft) ---------- */
-for(let i=0;i<3;i++)box('cont',M.container,6,2.6,2.44,f(-125)+i*7,1.3,f(-190));
-box('gen',M.darkMetal,4,2.2,1.8,f(70),1.1,f(-192));box('gen',M.darkMetal,4,2.2,1.8,f(90),1.1,f(-192));
-box('grn',M.white,9,3,5.6,f(125)-4.5,1.5,f(-186));box('grnroof',M.darkMetal,9.4,.22,6,f(125)-4.5,3.1,f(-186));
-box('prod',M.white,6,2.8,4,f(-40),1.4,f(-187));box('prodroof',M.darkMetal,6.3,.2,4.3,f(-40),2.9,f(-187));
-PINS.push({t:'Artist green room',p:V(f(125)-4.5,4.4,f(-186)),k:'g',small:1});
-PINS.push({t:'Production office',p:V(f(-40),4.2,f(-187)),k:'g',small:1});
-
 /* ---------- stalls: S1–S10 each side, 10 ft wide ---------- */
 const stallRoof=std(0xf4f1ea,.8,0,{side:THREE.DoubleSide});
 for(const s of[-1,1])for(let i=0;i<10;i++){const cz=f(-130+26*i+13);
@@ -681,7 +673,6 @@ function exitSign(e){const o=sideOf(e.side,e.c);withFrame(o.x,o.z,o.ry,()=>{for(
   const t=ctex(signCanvas(512,128,(x,w,h)=>{x.fillStyle='#13a04a';x.fillRect(0,0,w,h);x.fillStyle='#fff';fit(x,'EMERGENCY EXIT',700,50,w-40);x.textAlign='center';x.textBaseline='middle';x.fillText('EMERGENCY EXIT',w/2,h/2+2);}));
   const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});const a=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.55),m),b=a.clone();a.applyMatrix4(FR.clone().multiply(mtx(0,3.15,.06)));b.applyMatrix4(FR.clone().multiply(mtx(0,3.15,-.06,PI)));scene.add(a,b);
   box('xtop',M.metal,5.5,.05,.05,0,3.4,0);PINS.push({t:'Emergency exit',p:fp(0,3.9,0),k:'x'});});}
-PINS.push({t:'Service access',p:V(f(-100),3,FZ0),k:'g',small:1});
 // floodlights on top of the general gates wash the standing area
 const towerSpots=[];
 for(const s of[-1,1]){const x=s*f(60);for(const dx of[-1.2,1.2]){box('flood',M.black,.6,.5,.3,x+dx,6.15,FZ1-.3,0);box('floodl',M.ledCool,.5,.4,.02,x+dx,6.15,FZ1-.46,0,{cast:false});}
