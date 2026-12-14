@@ -429,13 +429,13 @@ const ZONES=[
   cam:{p:[-21,10,-20],t:[-8.2,.5,-36.3],fov:46}},
  {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',rects:[[-30,-97,30,-77]],
   tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'30 seats · Gate C',pinSub:'30 seats',short:'30 seats',
-  desc:'Thirty padded seats in two rows of fifteen across a 60 ft wide section, centred behind the ramp, 5 ft behind the VIP and VVIP lounges. A 5 ft gap separates it from the standing area. Families enter through Gate C at the rear and walk straight up the 10 ft centre aisle.',
+  desc:'Thirty padded seats in two rows of fifteen across a 60 ft wide section, centred behind the ramp, 5 ft behind the VIP and VVIP lounges. A 15 ft gap separates it from the standing area. Families enter through Gate C at the rear and walk straight up the 10 ft centre aisle.',
   stats:[['30','seats'],['60 ft','section width'],['28 ft','from ramp']],
-  feats:['Two rows of fifteen padded seats','Centred on the ramp, 28 ft behind it','Gate C and the 10 ft centre aisle','5 ft buffer to the standing area'],
+  feats:['Two rows of fifteen padded seats','Centred on the ramp, 28 ft behind it','Gate C and the 10 ft centre aisle','15 ft buffer to the standing area'],
   cam:{p:[12,9,-10],t:[0,.5,-27],fov:48}},
- {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-125,-72,-5,128],[5,-72,125,128]],
+ {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-125,-62,-5,138],[5,-62,125,138]],
   tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks · Gates D1–D2',pinSub:'Standing',short:'2 standing blocks',
-  desc:'Two standing blocks of 120 × 200 ft either side of a 10 ft centre aisle, starting 5 ft behind the family seats. Barriers line each block, the walking corridors run down both sides, and Gates D1 and D2 open into the rear open area behind them.',
+  desc:'Two standing blocks of 120 × 200 ft either side of a 10 ft centre aisle, starting 15 ft behind the family seats. Barriers line each block, the walking corridors run down both sides, and Gates D1 and D2 open into the rear open area behind them.',
   stats:[['48,000','sq ft standing'],['120 × 200','ft per block'],['10 ft','centre aisle']],
   feats:['Two barriered standing blocks','10 ft centre aisle between them','Walking corridors and stalls on both sides','Gates D1 and D2 through the rear open area'],
   cam:{p:[-46,26,62],t:[0,0,8],fov:45}},
@@ -464,7 +464,7 @@ ZONES.forEach(z=>{
  z.mats.push({m:face,c:face.color.clone()});
 });
 // standing area floor lettering
-for(const s of[-1,1])decal('STANDING AREA',f(100),f(17),s*f(65),f(28),0,.32,ZM.general.group);
+for(const s of[-1,1])decal('STANDING AREA',f(100),f(17),s*f(65),f(38),0,.32,ZM.general.group);
 
 /* ---------- seating ---------- */
 function chairParts(type,z){
@@ -515,16 +515,16 @@ for(const id of['vip','vvip']){const z=ZM[id],s=z.side,col=new THREE.Color(z.col
 /* ---------- barriers ---------- */
 function barrier(x0,z0,x1,z1,gaps=[]){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,ry=Math.atan2(dx,dz)-PI/2;let t=0;
  while(t<L-.1){const seg=Math.min(2,L-t),c=t+seg/2;if(!gaps.some(([g,w])=>Math.abs(c-g)<w/2+seg/2)){const x=x0+dx*c,z=z0+dz*c;box('barR',M.metal,seg-.04,.05,.05,x,1.05,z,ry);box('barR',M.metal,seg-.04,.035,.035,x,.3,z,ry);box('barP',M.metal,.05,1.08,.05,x0+dx*t,.54,z0+dz*t,ry);box('barF',M.metal,.08,.04,.9,x0+dx*t,.02,z0+dz*t,ry);for(let k=1;k<5;k++){const tt=t+seg*k/5;box('barV',M.metal,.018,.75,.018,x0+dx*tt,.68,z0+dz*tt,ry);}}t+=seg;}}
-for(const s of[-1,1]){const xi=s*f(5),xo=s*f(125),zf=f(-72),zr=f(128);
+for(const s of[-1,1]){const xi=s*f(5),xo=s*f(125),zf=f(-62),zr=f(138);
  barrier(xi,zf,xo,zf);barrier(xi,zf,xi,zr);barrier(xo,zf,xo,zr,[[f(10),1.8],[f(180),1.8]]);
  barrier(xi,zr,xo,zr,[[f(55),f(16)]]);}
 
 /* ---------- ground areas ---------- */
 walk(0,f(-185),f(300),f(30),0x9a958c);                       // backstage / service
 for(const s of[-1,1])walk(s*f(135),f(15),f(10),f(370));      // walking corridors
-walk(0,f(164),f(260),f(72),0xd9d2e6);                      // rear open area
-walk(0,f(28),f(10),f(200));                                   // centre aisle
-decal('REAR OPEN AREA',f(70),f(9),f(-30),f(164),0,.4);
+walk(0,f(169),f(260),f(62),0xd9d2e6);                      // rear open area
+walk(0,f(38),f(10),f(200));                                   // centre aisle
+decal('REAR OPEN AREA',f(70),f(9),f(-30),f(169),0,.4);
 decal('BACKSTAGE / SERVICE AREA',f(110),f(9),f(55),f(-185),0,.35);
 
 /* ---------- truss ---------- */
@@ -684,8 +684,8 @@ const ROUTES=[
  {zone:'vvip',pts:[[135,212],[135,-138],[30,-138],[30,-135.6]],w:f(5)},
  {zone:'vip',pts:[[-135,212],[-135,-138],[-30,-138],[-30,-135.6]],w:f(5)},
  {zone:'family',pts:[[0,212],[0,-76.6]],w:f(6)},
- {zone:'general',pts:[[-60,212],[-60,129]],w:f(14)},
- {zone:'general',pts:[[60,212],[60,129]],w:f(14)},
+ {zone:'general',pts:[[-60,212],[-60,139]],w:f(14)},
+ {zone:'general',pts:[[60,212],[60,139]],w:f(14)},
 ].map(r=>({...r,pts:r.pts.map(([x,z])=>[f(x),f(z)])}));
 ROUTES.forEach(r=>{const z=ZM[r.zone],col=new THREE.Color(z.color);
  const pm=std(col.clone().lerp(new THREE.Color(0x222222),.15),.95,0,{map:carpetT,emissive:col.clone(),emissiveIntensity:.06});
@@ -703,12 +703,12 @@ PINS.push({t:'Main stage · 40 × 30 ft · 6 ft high',p:V(0,scrY+scrH/2+1.6,f(-1
 PINS.push({t:'LED screen · 29 × 22 ft',p:V(f(-10),scrY,scrZ+.2),k:'d',grp:'stage'});
 PINS.push({t:'Ramp · 10 × 15 ft · 6 ft high',p:V(0,SH+.5,f(-132.5)),k:'d',grp:'stage'});
 PINS.push({t:'5 ft',p:V(f(7.5),.6,f(-128)),k:'d',grp:'stage'});
-PINS.push({t:'28 ft',p:V(0,.6,f(-111)),k:'d',grp:'family'});PINS.push({t:'5 ft gap',p:V(f(-12),.6,f(-74.5)),k:'d',grp:'family'});
-PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(28)),k:'d',grp:'family'});
+PINS.push({t:'28 ft',p:V(0,.6,f(-111)),k:'d',grp:'family'});PINS.push({t:'15 ft gap',p:V(f(-12),.6,f(-69.5)),k:'d',grp:'family'});
+PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(38)),k:'d',grp:'family'});
 PINS.push({t:'Backstage / service · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d',grp:'backstage'});
 for(const s of[-1,1])PINS.push({t:'Walking corridor · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d',grp:'stalls'});
-PINS.push({t:'Rear open area · 72 ft',p:V(f(-30),1.4,f(164)),k:'d',grp:'general'});
-PINS.push({t:'Standing block · 120 × 200 ft',p:V(f(65),1.4,f(75)),k:'d',grp:'general'});
+PINS.push({t:'Rear open area · 62 ft',p:V(f(-30),1.4,f(169)),k:'d',grp:'general'});
+PINS.push({t:'Standing block · 120 × 200 ft',p:V(f(65),1.4,f(85)),k:'d',grp:'general'});
 
 /* ---------- palms ---------- */
 function mergeGeos(gs){gs=gs.map(g=>g.index?g.toNonIndexed():g);let n=0;gs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;gs.forEach(g=>{g=g.index?g.toNonIndexed():g;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count;});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));return r;}
