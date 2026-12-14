@@ -434,10 +434,10 @@ const ZONES=[
   feats:['Two rows of fifteen padded seats','Centred on the ramp, 28 ft behind it','Reached by the 10 ft centre aisle','15 ft buffer to the standing area'],
   cam:{p:[12,9,-10],t:[0,.5,-27],fov:48}},
  {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-125,-62,-5,138],[5,-62,125,138]],
-  tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks',pinSub:'Standing',short:'2 standing blocks',
-  desc:'Two standing blocks of 120 × 200 ft either side of a 10 ft centre aisle, starting 15 ft behind the family seats. Barriers line each block, the walking corridors run down both sides, and the rear open area lies behind them.',
+  tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks · side gates',pinSub:'Standing',short:'2 standing blocks',
+  desc:'Two standing blocks of 120 × 200 ft either side of a 10 ft centre aisle, starting 15 ft behind the family seats. Barriers line each block, the walking corridors run down both sides. Standing guests enter through two side gates, one on each side fence in the gap between the stall groups, and walk straight in.',
   stats:[['48,000','sq ft standing'],['120 × 200','ft per block'],['10 ft','centre aisle']],
-  feats:['Two barriered standing blocks','10 ft centre aisle between them','Walking corridors and stalls on both sides','Entered from the rear open area'],
+  feats:['Two barriered standing blocks','10 ft centre aisle between them','Walking corridors and stalls on both sides','Side entry gates between the stall groups'],
   cam:{p:[-46,26,62],t:[0,0,8],fov:45}},
 ];
 const ZM={};ZONES.forEach(z=>ZM[z.id]=z);
@@ -516,7 +516,7 @@ for(const id of['vip','vvip']){const z=ZM[id],s=z.side,col=new THREE.Color(z.col
 function barrier(x0,z0,x1,z1,gaps=[]){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,ry=Math.atan2(dx,dz)-PI/2;let t=0;
  while(t<L-.1){const seg=Math.min(2,L-t),c=t+seg/2;if(!gaps.some(([g,w])=>Math.abs(c-g)<w/2+seg/2)){const x=x0+dx*c,z=z0+dz*c;box('barR',M.metal,seg-.04,.05,.05,x,1.05,z,ry);box('barR',M.metal,seg-.04,.035,.035,x,.3,z,ry);box('barP',M.metal,.05,1.08,.05,x0+dx*t,.54,z0+dz*t,ry);box('barF',M.metal,.08,.04,.9,x0+dx*t,.02,z0+dz*t,ry);for(let k=1;k<5;k++){const tt=t+seg*k/5;box('barV',M.metal,.018,.75,.018,x0+dx*tt,.68,z0+dz*tt,ry);}}t+=seg;}}
 for(const s of[-1,1]){const xi=s*f(5),xo=s*f(125),zf=f(-62),zr=f(138);
- barrier(xi,zf,xo,zf);barrier(xi,zf,xi,zr);barrier(xo,zf,xo,zr,[[f(10),1.8],[f(180),1.8]]);
+ barrier(xi,zf,xo,zf);barrier(xi,zf,xi,zr);barrier(xo,zf,xo,zr,[[f(10),1.8],[f(180),1.8],[f(13+62),f(16)]]);
  barrier(xi,zr,xo,zr,[[f(55),f(16)]]);}
 
 /* ---------- ground areas ---------- */
@@ -626,7 +626,11 @@ function fenceRun(x0,z0,x1,z1,gaps){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L
    addI('fpanel',BOX,fenceCloth,mtx(x,1.15,z,ry,pl-.08,1.9,.02),{cast:true});box('frailT',M.metal,pl,.04,.04,x,2.12,z,ry);
    const px=x0+dx*(a+pl*i),pz=z0+dz*(a+pl*i);box('fpost',M.metal,.06,2.2,.06,px,1.1,pz);box('ffoot',M.concrete,.25,.14,.7,px,.07,pz,ry);}
   const px=x0+dx*b,pz=z0+dz*b;box('fpost',M.metal,.06,2.2,.06,px,1.1,pz);box('ffoot',M.concrete,.25,.14,.7,px,.07,pz,ry);}}
-const GATES=[]; // rear entry gates removed
+// standing-area entry gates in the side fences, in the 20 ft gap between the two stall groups
+const GATES=[
+ {id:'L',zone:'general',side:'L',c:f(13),w:f(17),title:'STANDING AREA ENTRY',lanes:3,counters:false,d:1.6,pin:'Standing area entry · left'},
+ {id:'R',zone:'general',side:'R',c:f(13),w:f(17),title:'STANDING AREA ENTRY',lanes:3,counters:false,d:1.6,pin:'Standing area entry · right'},
+];
 const EXITS=[{side:'L',c:f(-150)},{side:'R',c:f(-150)},{side:'L',c:f(175)},{side:'R',c:f(175)}];
 const sideOf=(side,c)=>side==='R'?{x:FX,z:c,ry:-PI/2}:side==='L'?{x:-FX,z:c,ry:PI/2}:side==='B'?{x:c,z:FZ1,ry:PI}:{x:c,z:FZ0,ry:0};
 const gapsFor=side=>[...GATES.filter(g=>g.side===side).map(g=>[g.c,g.w+.2]),...EXITS.filter(e=>e.side===side).map(e=>[e.c,f(18)]),...(side==='F'?[[f(-100),6]]:[])];
@@ -648,7 +652,7 @@ function gate(g){const z=ZM[g.zone],o=sideOf(g.side,g.c);
   const n=g.lanes,lw=g.w/n;
   for(let i=0;i<n;i++){const lx=-g.w/2+lw*(i+.5);
    // walk-through metal detector
-   box('wtmd',M.white,.12,2.2,.5,lx-.42,1.1,4.5);box('wtmd',M.white,.12,2.2,.5,lx+.42,1.1,4.5);box('wtmd',M.white,.96,.22,.5,lx,2.31,4.5);box('wtmdl',M.exitGreen,.04,.06,.04,lx,2.2,4.24,0,{cast:false});
+   const dd=g.d||4.5;box('wtmd',M.white,.12,2.2,.5,lx-.42,1.1,dd);box('wtmd',M.white,.12,2.2,.5,lx+.42,1.1,dd);box('wtmd',M.white,.96,.22,.5,lx,2.31,dd);box('wtmdl',M.exitGreen,.04,.06,.04,lx,2.2,dd-.26,0,{cast:false});
    // queue stanchions outside
    if(i<n)for(let q=0;q<4;q++){cyl('stan',M.metal,.03,1,lx-lw/2+.05,.5,-1.5-q*1.6);}
   }
@@ -658,7 +662,7 @@ function gate(g){const z=ZM[g.zone],o=sideOf(g.side,g.c);
   if(g.counters!==false){  const cw=Math.min(3,g.w/3);for(const s of g.w>12?[-1,-.35,.35,1]:[-1,1]){const cx=s*(g.w/2-cw/2);box('tcount',M.counter,cw,1.05,.8,cx,.53,8.2);box('tctop',M.white,cw+.1,.05,.9,cx,1.08,8.2);
    for(const px of[-cw/2+.05,cw/2-.05])for(const pz of[7.8,8.9])cyl('tcpost',M.metal,.035,2.6,cx+px,1.3,pz);
    box('tcroof'+g.zone,new THREE.MeshStandardMaterial({color:new THREE.Color(z.color),roughness:.8}),cw+.4,.12,1.6,cx,2.66,8.35);}}
-  PINS.push({t:'Gate '+g.id+' · '+(g.zone==='general'?'General':z.name)+' entry',p:fp(0,H+.6,0),k:'g',zone:g.zone});
+  PINS.push({t:g.pin||('Gate '+g.id+' · '+(g.zone==='general'?'General':z.name)+' entry'),p:fp(0,H+.6,0),k:'g',zone:g.zone});
   PINS.push({t:'Security & ticket check',p:fp(g.w/2-1,2.9,6.5),k:'g',small:1,zone:g.zone});
  });}
 GATES.forEach(gate);
@@ -680,8 +684,8 @@ const ROUTES=[
  {zone:'vvip',pts:[[135,198],[135,-138],[30,-138],[30,-135.6]],w:f(5)},
  {zone:'vip',pts:[[-135,198],[-135,-138],[-30,-138],[-30,-135.6]],w:f(5)},
  {zone:'family',pts:[[0,198],[0,-76.6]],w:f(6)},
- {zone:'general',pts:[[-60,198],[-60,139]],w:f(14)},
- {zone:'general',pts:[[60,198],[60,139]],w:f(14)},
+ {zone:'general',pts:[[-152,13],[-124.6,13]],w:f(14)},
+ {zone:'general',pts:[[152,13],[124.6,13]],w:f(14)},
 ].map(r=>({...r,pts:r.pts.map(([x,z])=>[f(x),f(z)])}));
 ROUTES.forEach(r=>{const z=ZM[r.zone],col=new THREE.Color(z.color);
  const pm=std(col.clone().lerp(new THREE.Color(0x222222),.15),.95,0,{map:carpetT,emissive:col.clone(),emissiveIntensity:.06});
@@ -853,7 +857,7 @@ const STEPS=[
  {kick:'Main stage',title:'Stage, ramp and LED screen',text:'A 40 × 30 ft stage at 6 ft high with a 10 × 15 ft ramp at the same height, lit by three focus lights on each side. One 29 × 22 ft LED screen stands on the stage under a lighting truss with moving heads and hung speakers. It shows the organiser’s logo and the event details.',view:'stage',zone:null,facts:[['40 × 30 ft','stage'],['10 × 15 ft','ramp'],['29 × 22 ft','LED screen'],['6 ft','stage height']]},
  ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:z.stats})),
  {kick:'Stalls & corridors',title:'Stalls and walking corridors',text:'Ten stalls, S1 to S10, line each side of the ground in two groups of five with a 20 ft gap between them. Each stall is 10 ft deep with a 28 ft frontage, and the row runs the full side between the emergency exits, facing a 10 ft walking corridor.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['2 × 5','groups per side'],['28 ft','stall frontage'],['10 ft','corridor, both sides']]},
- {kick:'Access & circulation',title:'Entries and circulation',text:'Everyone comes in from the rear. VVIP and VIP guests walk the side corridors to their lounges. Families use the 10 ft centre aisle. General admission crosses the rear open area into the standing blocks. Four emergency exits sit on the side fences.',view:'routes',zone:null,routes:true,facts:[['Gold · ruby','VVIP & VIP routes'],['Teal','family aisle'],['Blue','general'],['4','emergency exits']]},
+ {kick:'Access & circulation',title:'Entries and circulation',text:'Everyone comes in from the rear. VVIP and VIP guests walk the side corridors to their lounges. Families use the 10 ft centre aisle. General admission enters through the two side gates between the stall groups, straight into the standing blocks. Four emergency exits sit on the side fences.',view:'routes',zone:null,routes:true,facts:[['Gold · ruby','VVIP & VIP routes'],['Teal','family aisle'],['2','side gates, standing'],['4','emergency exits']]},
  {kick:'Summary',title:'Four zones, one clear plan',text:'Gold for VVIP, ruby for VIP, teal for Family and blue for General admission. The same colours run through the seating, floors, signs and routes.',view:'iso',zone:null,facts:ZONES.map(z=>[z.short,z.name])},
 ];
 let step=0,playing=null;
