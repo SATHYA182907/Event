@@ -599,7 +599,7 @@ for(const s of[-1,1])for(const zf of[-137.5,-132.5,-127.5]){const x=s*(RW/2-.22)
  const bm=new THREE.ShaderMaterial({uniforms:{col:{value:new THREE.Color(0xffe6bd)},op:{value:.6}},vertexShader:beamVS,fragmentShader:beamFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false});
  const bmesh=new THREE.Mesh(focusGeo,bm);bmesh.position.y=-.18;bmesh.renderOrder=6;hd.add(bmesh);focusMats.push({bm,mesh:bmesh});
  const sp=new THREE.SpotLight(0xffe6bd,1.4,14,.32,.5,1.2);sp.position.copy(pos);sp.target.position.copy(aim.clone().add(dir.clone().multiplyScalar(2)));scene.add(sp,sp.target);rampSpots.push(sp);}
-PINS.push({t:'Ramp focus lights · 3 each side',p:V(-RW/2-1.2,SH+.5,f(-127)),k:'g',small:1});
+PINS.push({t:'Ramp focus lights · 3 each side',p:V(-RW/2-1.2,SH+.5,f(-127)),k:'g',grp:'stage'});
 
 /* ---------- stalls: S1–S10 each side, 10 ft wide ---------- */
 const stallRoof=std(0xf4f1ea,.8,0,{side:THREE.DoubleSide});
@@ -615,7 +615,7 @@ for(const s of[-1,1])for(let i=0;i<10;i++){const cz=f(-130+26*i+13);
   const fm=std(0xffffff,.5,0,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.5});
   const fa=new THREE.Mesh(new THREE.PlaneGeometry(W-.3,.5),fm);fa.applyMatrix4(FR.clone().multiply(mtx(0,2.58,D/2+.03)));scene.add(fa);
   box('stfasb',M.black,W-.2,.6,.05,0,2.58,D/2);});}
-for(const s of[-1,1])PINS.push({t:'Stalls S1–S10 · 10 ft wide',p:V(s*f(145),4,f(-5)),k:'d'});
+for(const s of[-1,1])PINS.push({t:'Stalls S1–S10 · 10 ft wide',p:V(s*f(145),4,f(-5)),k:'d',grp:'stalls'});
 
 /* ---------- fence, gates, exits ---------- */
 const fenceC=(()=>{const c=canvas(128,128),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,128,128);x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<=128;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke();}return c;})();
@@ -672,7 +672,7 @@ GATES.forEach(gate);
 function exitSign(e){const o=sideOf(e.side,e.c);withFrame(o.x,o.z,o.ry,()=>{for(const s of[-1,1]){cyl('xpost',M.metal,.05,3.4,s*2.7,1.7,0);}box('xsign',M.black,2.4,.62,.1,0,3.15,0);
   const t=ctex(signCanvas(512,128,(x,w,h)=>{x.fillStyle='#13a04a';x.fillRect(0,0,w,h);x.fillStyle='#fff';fit(x,'EMERGENCY EXIT',700,50,w-40);x.textAlign='center';x.textBaseline='middle';x.fillText('EMERGENCY EXIT',w/2,h/2+2);}));
   const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});const a=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.55),m),b=a.clone();a.applyMatrix4(FR.clone().multiply(mtx(0,3.15,.06)));b.applyMatrix4(FR.clone().multiply(mtx(0,3.15,-.06,PI)));scene.add(a,b);
-  box('xtop',M.metal,5.5,.05,.05,0,3.4,0);PINS.push({t:'Emergency exit',p:fp(0,3.9,0),k:'x'});});}
+  box('xtop',M.metal,5.5,.05,.05,0,3.4,0);PINS.push({t:'Emergency exit',p:fp(0,3.9,0),k:'x',grp:'routes'});});}
 // floodlights on top of the general gates wash the standing area
 const towerSpots=[];
 for(const s of[-1,1]){const x=s*f(60);for(const dx of[-1.2,1.2]){box('flood',M.black,.6,.5,.3,x+dx,6.15,FZ1-.3,0);box('floodl',M.ledCool,.5,.4,.02,x+dx,6.15,FZ1-.46,0,{cast:false});}
@@ -702,16 +702,16 @@ ROUTES.forEach(r=>{const z=ZM[r.zone],col=new THREE.Color(z.color);
  }});
 
 /* ---------- plan dimensions (labels) ---------- */
-PINS.push({t:'Main stage · 40 × 30 ft · 6 ft high',p:V(0,scrY+scrH/2+1.6,f(-158)),k:'s'});
-PINS.push({t:'LED screen · 29 × 22 ft',p:V(f(-10),scrY,scrZ+.2),k:'d'});
-PINS.push({t:'Ramp · 10 × 15 ft · 6 ft high',p:V(0,SH+.5,f(-132.5)),k:'d'});
-PINS.push({t:'10 ft',p:V(0,.6,f(-120)),k:'d'});
-PINS.push({t:'5 ft gap',p:V(f(-12),.6,f(-92.5)),k:'d'});
-PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(60)),k:'d'});
-PINS.push({t:'Backstage / service · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d'});
-for(const s of[-1,1])PINS.push({t:'Walking corridor · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d'});
-PINS.push({t:'Rear open area · 35 ft',p:V(f(-30),1.4,f(182.5)),k:'d'});
-PINS.push({t:'Standing block · 125 × 255 ft',p:V(f(67.5),1.4,f(100)),k:'d'});
+PINS.push({t:'Main stage · 40 × 30 ft · 6 ft high',p:V(0,scrY+scrH/2+1.6,f(-158)),k:'s',grp:'stage'});
+PINS.push({t:'LED screen · 29 × 22 ft',p:V(f(-10),scrY,scrZ+.2),k:'d',grp:'stage'});
+PINS.push({t:'Ramp · 10 × 15 ft · 6 ft high',p:V(0,SH+.5,f(-132.5)),k:'d',grp:'stage'});
+PINS.push({t:'10 ft',p:V(0,.6,f(-120)),k:'d',grp:'stage'});
+PINS.push({t:'5 ft gap',p:V(f(-12),.6,f(-92.5)),k:'d',grp:'family'});
+PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(60)),k:'d',grp:'family'});
+PINS.push({t:'Backstage / service · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d',grp:'backstage'});
+for(const s of[-1,1])PINS.push({t:'Walking corridor · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d',grp:'stalls'});
+PINS.push({t:'Rear open area · 35 ft',p:V(f(-30),1.4,f(182.5)),k:'d',grp:'general'});
+PINS.push({t:'Standing block · 125 × 255 ft',p:V(f(67.5),1.4,f(100)),k:'d',grp:'general'});
 
 /* ---------- palms ---------- */
 function mergeGeos(gs){gs=gs.map(g=>g.index?g.toNonIndexed():g);let n=0;gs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;gs.forEach(g=>{g=g.index?g.toNonIndexed():g;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count;});const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));return r;}
@@ -755,8 +755,8 @@ const eyeOn='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const eyeOff='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
 $('#zlist').innerHTML=ZONES.map(z=>`<div class="zrow" id="row-${z.id}"><button class="zbtn" data-z="${z.id}"><i class="sw" style="background:${z.color}"></i><span><b>${z.name.replace(' admission','<span class="ad"> admission</span>')}</b><small>${z.legend}</small></span></button><span></span><button class="eye" data-eye="${z.id}" aria-label="Show or hide ${z.name}">${eyeOn}</button></div>`).join('');
 
-let selected=null;
-function select(id,fly){selected=id;document.querySelectorAll('.zbtn').forEach(b=>b.classList.toggle('on',b.dataset.z===id));
+let selected=null,focus=null; // labels only show for the focused place (a zone, 'stage', 'stalls' or 'routes')
+function select(id,fly){selected=id;focus=id;document.querySelectorAll('.zbtn').forEach(b=>b.classList.toggle('on',b.dataset.z===id));
  const card=$('#card');if(!id){card.classList.remove('show');return;}
  const z=ZM[id];if(!z.group.visible)toggleZone(id,true);
  $('#cSw').style.background=z.color;$('#cName').textContent=z.name;$('#cTag').textContent=z.tag;$('#cDesc').textContent=z.desc;
@@ -782,17 +782,17 @@ $('#mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset
 /* ---------- pins ---------- */
 ZONES.forEach(z=>z.rects.forEach(rc=>PINS.push({t:z.name,p:V(f((rc[0]+rc[2])/2),z.id==='general'?2.6:1.9,f((rc[1]+rc[3])/2)),k:'z',zone:z.id,sub:z.pinSub})));
 const pinRoot=$('#pins');
-PINS.forEach(p=>{const d=document.createElement('div');d.className='pin '+p.k+(p.small?' sm':'');const z=p.k==='z'?ZM[p.zone]:null;
+PINS.forEach(p=>{if(!p.grp)p.grp=p.zone||null;const d=document.createElement('div');d.className='pin '+p.k+(p.small?' sm':'');const z=p.k==='z'?ZM[p.zone]:null;
  d.innerHTML=`<div class="in"><div class="lb">${z?`<i class="sw" style="background:${z.color}"></i>`:''}<span></span>${p.sub?`<em>${p.sub}</em>`:''}</div><div class="st"></div></div>`;d.querySelector('span').textContent=p.t;pinRoot.appendChild(d);p.el=d;});
 const _v=V();
 function updatePins(){const w=innerWidth,h=innerHeight;const camD=camera.position.length();
  for(const p of PINS){_v.copy(p.p).project(camera);const vis=_v.z<1&&_v.x>-1.1&&_v.x<1.1&&_v.y>-1.1&&_v.y<1.1;
-  if(p.zone&&!ZM[p.zone].group.visible&&p.k==='z'){p.el.style.display='none';continue;}
-  const dist=camera.position.distanceTo(p.p);const far=p.small?dist>(p.k==='g'&&p.t.startsWith('Security')?55:110):(p.k==='d'?(dist>230||camera.position.y<22):(p.k!=='z'&&dist>300));
+  if(!focus||(p.grp!==focus&&!(focus==='routes'&&p.k==='g'&&p.zone&&!p.small))||(p.zone&&!ZM[p.zone].group.visible&&p.k==='z')){p.el.style.display='none';continue;}
+  const dist=camera.position.distanceTo(p.p);const far=p.small&&dist>55;
   if(!vis||far||(isPhone.matches&&p.k==='g'&&dist>150)){p.el.style.display='none';continue;}p.el.style.display='';
   p.el.style.transform=`translate3d(${((_v.x+1)/2*w).toFixed(1)}px,${((1-_v.y)/2*h).toFixed(1)}px,0)`;
   p.el.style.zIndex=String(1000-Math.round(dist));
-  p.el.classList.toggle('dim',!!(selected&&p.zone&&p.zone!==selected));}}
+  }}
 
 /* ---------- camera views ---------- */
 const VIEWS={
@@ -811,15 +811,18 @@ if(isPhone.matches&&innerHeight>innerWidth){VIEWS.overview=VIEWS.reset={p:[-9,32
 let tween=null;
 function flyTo(v,dur=1.9){const p=V(...v.p),t=V(...v.t);tween={p0:camera.position.clone(),t0:controls.target.clone(),f0:logicalFov,p1:p,t1:t,f1:v.fov||45,s:performance.now(),d:matchMedia('(prefers-reduced-motion: reduce)').matches?1:dur*1000};controls.enabled=false;}
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
-$('#views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v==='reset'){select(null);ZONES.forEach(z=>toggleZone(z.id,true));}flyTo(VIEWS[v]);document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b&&v!=='reset'||v==='reset'&&x.dataset.v==='overview'));};
+$('#views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v==='reset'){select(null);ZONES.forEach(z=>toggleZone(z.id,true));}else if(v==='front'){select(null);focus='stage';}else if(focus==='stage')focus=null;flyTo(VIEWS[v]);document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b&&v!=='reset'||v==='reset'&&x.dataset.v==='overview'));};
 
 /* ---------- picking ---------- */
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+// invisible hit box around stage, ramp and screen so a click there shows the stage labels
+const stagePick=new THREE.Mesh(new THREE.BoxGeometry(f(44),scrY+scrH/2,f(47)),new THREE.MeshBasicMaterial({visible:false}));stagePick.position.set(0,(scrY+scrH/2)/2,f(-148.5));scene.add(stagePick);
+const pickables=()=>[...ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),stagePick];
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(document.body.classList.contains('presenting'))return;
  mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);
- const hits=ray.intersectObjects(ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),false);select(hits.length?hits[0].object.userData.zone:null);});
-let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<80||e.buttons)return;hoverT=n;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);renderer.domElement.style.cursor=ray.intersectObjects(ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),false).length?'pointer':'grab';});
+ const hits=ray.intersectObjects(pickables(),false);const h=hits[0];if(h&&h.object===stagePick){select(null);focus='stage';}else select(h?h.object.userData.zone:null);});
+let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<80||e.buttons)return;hoverT=n;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);renderer.domElement.style.cursor=ray.intersectObjects(pickables(),false).length?'pointer':'grab';});
 
 /* ---------- presentation ---------- */
 const STEPS=[
@@ -838,11 +841,11 @@ function show(i){step=(i+STEPS.length)%STEPS.length;const s=STEPS[step];
  $('#pFacts').innerHTML=s.facts.map(([b,l])=>`<div><b>${b}</b><span>${l}</span></div>`).join('');
  $('#pNext').textContent=step===STEPS.length-1?'Finish':'Next';
  document.querySelectorAll('#pDots button').forEach((d,k)=>{d.classList.toggle('on',k===step);d.classList.toggle('done',k<step);});
- ZONES.forEach(zz=>toggleZone(zz.id,true));selected=s.zone;document.querySelectorAll('.zbtn').forEach(b=>b.classList.toggle('on',b.dataset.z===s.zone));
+ ZONES.forEach(zz=>toggleZone(zz.id,true));selected=s.zone;focus=s.zone||({stage:'stage',stalls:'stalls',routes:'routes'})[s.view]||null;document.querySelectorAll('.zbtn').forEach(b=>b.classList.toggle('on',b.dataset.z===s.zone));
  if(s.routes){routeGroup.visible=true;$('#tRoutes').classList.add('on');}
  flyTo(s.cam||VIEWS[s.view],2.2);}
 function presOn(){document.body.classList.add('presenting');$('#card').classList.remove('show');show(0);}
-function presOff(){document.body.classList.remove('presenting');stopPlay();selected=null;document.querySelectorAll('.zbtn').forEach(b=>b.classList.remove('on'));flyTo(VIEWS.overview);}
+function presOff(){document.body.classList.remove('presenting');stopPlay();selected=null;focus=null;document.querySelectorAll('.zbtn').forEach(b=>b.classList.remove('on'));flyTo(VIEWS.overview);}
 function stopPlay(){clearInterval(playing);playing=null;$('#pPlay').textContent='Auto play';}
 $('#presBtn').onclick=()=>document.body.classList.contains('presenting')?presOff():presOn();
 $('#pNext').onclick=()=>{if(step===STEPS.length-1)presOff();else show(step+1);};
