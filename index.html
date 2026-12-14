@@ -348,18 +348,18 @@ function decal(text,w,h,x,z,ry=0,op=.5,parent=scene){const t=ctex(signCanvas(102
 
 /* ---------- zones (from the plan) ---------- */
 const ZONES=[
- {id:'vvip',name:'VVIP',full:'VVIP',color:'#d4af37',rects:[[23,-117,49,-98]],side:1,
+ {id:'vvip',name:'VVIP',full:'VVIP',color:'#d4af37',rects:[[10,-136,36,-117]],side:1,
   tag:'Sofa lounge beside the ramp',gate:'Gate A',gateNote:'Rear entry, right-hand corridor',legend:'10 sofa seats · Gate A',pinSub:'10 sofa seats',short:'10 sofa seats',
-  desc:'Ten sofa seats in an L-shaped lounge on the right of the ramp, set about 7 m (23 ft) back from the stage front so the lounge has open space around it. Guests enter through Gate A and walk the right-hand corridor on a gold carpet straight to the lounge.',
-  stats:[['10','sofa seats'],['7 m','back from stage'],['L-shape','sofa layout']],
-  feats:['L-shaped sofa lounge with coffee tables','Set 7 m back from the stage front','Gate A and a private route along the right corridor','Roped off from the family seats'],
-  cam:{p:[21,6.5,-20],t:[11,.5,-33],fov:45}},
- {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',rects:[[-49,-117,-23,-98]],side:-1,
+  desc:'Ten sofa seats in an L-shaped lounge on the right of the stage, 5 ft from the ramp: the closest seats in the venue. Guests enter through Gate A and walk the right-hand corridor on a gold carpet straight to the lounge.',
+  stats:[['10','sofa seats'],['5 ft','from ramp'],['L-shape','sofa layout']],
+  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','Gate A and a private route along the right corridor','Roped off from the family seats'],
+  cam:{p:[17,6.5,-27],t:[7,.5,-40],fov:45}},
+ {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',rects:[[-36,-136,-10,-117]],side:-1,
   tag:'Sofa lounge beside the ramp',gate:'Gate B',gateNote:'Rear entry, left-hand corridor',legend:'10 sofa seats · Gate B',pinSub:'10 sofa seats',short:'10 sofa seats',
-  desc:'Ten sofa seats in an L-shaped lounge on the left of the ramp, set about 7 m (23 ft) back from the stage front and mirroring VVIP. VIP guests enter through Gate B and walk the left-hand corridor on a ruby carpet, kept apart from the standing crowd.',
-  stats:[['10','sofa seats'],['7 m','back from stage'],['L-shape','sofa layout']],
-  feats:['L-shaped sofa lounge with coffee tables','Set 7 m back from the stage front','Gate B and a private route along the left corridor','Mirrors the VVIP lounge across the ramp'],
-  cam:{p:[-21,6.5,-20],t:[-11,.5,-33],fov:45}},
+  desc:'Ten sofa seats in an L-shaped lounge on the left of the stage, 5 ft from the ramp and mirroring VVIP. VIP guests enter through Gate B and walk the left-hand corridor on a ruby carpet, kept apart from the standing crowd.',
+  stats:[['10','sofa seats'],['5 ft','from ramp'],['L-shape','sofa layout']],
+  feats:['L-shaped sofa lounge with coffee tables','5 ft from the ramp, beside the stage','Gate B and a private route along the left corridor','Mirrors the VVIP lounge across the ramp'],
+  cam:{p:[-17,6.5,-27],t:[-7,.5,-40],fov:45}},
  {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',rects:[[-20,-115,20,-95]],
   tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'20 seats · Gate C',pinSub:'20 seats',short:'20 seats',
   desc:'Twenty padded seats in two rows across a 40 ft wide section, centred 10 ft in front of the ramp. A 5 ft gap separates it from the standing area. Families enter through Gate C at the rear and walk straight up the 10 ft centre aisle.',
@@ -390,7 +390,7 @@ ZONES.forEach(z=>{
  z.mats.push({m:carpet,c:carpet.color.clone()},{m:border,c:border.color.clone()});
  // totem signs
  const tt=totemTex(z);const face=std(0xffffff,.5,0,{map:tt,emissive:0xffffff,emissiveMap:tt,emissiveIntensity:.55});
- const spots={vvip:[[52,-114]],vip:[[-52,-114]],family:[[-20.5,-93],[20.5,-93]],general:[[-80,168.5],[80,168.5]]}[z.id];
+ const spots={vvip:[[39,-133]],vip:[[-39,-133]],family:[[-23,-93],[23,-93]],general:[[-80,168.5],[80,168.5]]}[z.id];
  for(const[x,zz]of spots){const g=new THREE.Group();g.position.set(f(x),0,f(zz));z.group.add(g);
   mesh(new THREE.BoxGeometry(1.3,.14,.5),M.black,0,.07,0,g);mesh(new THREE.BoxGeometry(1.16,2.62,.12),M.black,0,1.45,0,g);
   mesh(new THREE.PlaneGeometry(1.06,2.4),face,0,1.47,.065,g,false);const f2=mesh(new THREE.PlaneGeometry(1.06,2.4),face,0,1.47,-.065,g,false);f2.rotation.y=PI;}
@@ -429,19 +429,19 @@ for(const id of['vip','vvip']){const z=ZM[id],s=z.side,col=new THREE.Color(z.col
  const seat=[['b',BOX,up,mtx(0,.22,0,0,.91,.3,.82)],['c',BOX,cu,mtx(0,.42,-.05,0,.85,.12,.68)],['k',BOX,up,mtx(0,.6,.32,0,.91,.5,.18,-.1)],['p',BOX,M.black,mtx(0,.035,0,0,.86,.07,.78)]];
  const arm=x=>[['a',BOX,up,mtx(x,.4,0,0,.16,.36,.82)]];
  // rear arm: faces the stage
- const xs=[18,21,24,27,30];xs.forEach((x,i)=>{place(z,seat,s*(x+13),-100.5,0);if(i===0)place(z,arm(s>0?-.53:.53),s*(x+13),-100.5,0);});
+ const xs=[18,21,24,27,30];xs.forEach((x,i)=>{place(z,seat,s*x,-119.5,0);if(i===0)place(z,arm(s>0?-.53:.53),s*x,-119.5,0);});
  // corner seat with two backs
- place(z,seat,s*46.5,-100.5,0);place(z,[['k2',BOX,up,mtx(s*.37,.6,0,0,.18,.5,.82)]],s*46.5,-100.5,0);
+ place(z,seat,s*33.5,-119.5,0);place(z,[['k2',BOX,up,mtx(s*.37,.6,0,0,.18,.5,.82)]],s*33.5,-119.5,0);
  // outer arm: faces the ramp
- const rot=s>0?PI/2:-PI/2;[-113.5,-110.5,-107.5,-104.5].forEach((zz,i)=>{place(z,seat,s*46.5,zz,rot);if(i===0)place(z,arm(s>0?.53:-.53),s*46.5,zz,rot);});
+ const rot=s>0?PI/2:-PI/2;[-132.5,-129.5,-126.5,-123.5].forEach((zz,i)=>{place(z,seat,s*33.5,zz,rot);if(i===0)place(z,arm(s>0?.53:-.53),s*33.5,zz,rot);});
  // coffee tables
- box(id+'tab',M.black,1.8,.36,.72,s*f(36.5),.18,f(-107),0,{parent:z.group});box(id+'tabt',tableTop,1.86,.04,.78,s*f(36.5),.38,f(-107),0,{parent:z.group});
- box(id+'tab',M.black,.72,.36,1.5,s*f(41.8),.18,f(-110.5),0,{parent:z.group});box(id+'tabt',tableTop,.78,.04,1.56,s*f(41.8),.38,f(-110.5),0,{parent:z.group});
+ box(id+'tab',M.black,1.8,.36,.72,s*f(23.5),.18,f(-126),0,{parent:z.group});box(id+'tabt',tableTop,1.86,.04,.78,s*f(23.5),.38,f(-126),0,{parent:z.group});
+ box(id+'tab',M.black,.72,.36,1.5,s*f(28.8),.18,f(-129.5),0,{parent:z.group});box(id+'tabt',tableTop,.78,.04,1.56,s*f(28.8),.38,f(-129.5),0,{parent:z.group});
  // rope stanchions on the open sides
- const ex=s*f(23),ez=f(-98),ox=s*f(49);
- for(let k=0;k<=5;k++){const zz=f(-117)+k*(f(19)/5);cyl(id+'stan',M.gold,.035,1,ex,.5,zz,{parent:z.group});}
- for(let k=0;k<4;k++){const zz=f(-117)+k*(f(19)/5);member(id+'rope',M.rope,V(ex,.92,zz),V(ex,.92,zz+f(19)/5),.022,{parent:z.group});}
- cyl(id+'stan',M.gold,.035,1,ox,.5,ez,{parent:z.group});cyl(id+'stan',M.gold,.035,1,s*f(29.5),.5,ez,{parent:z.group});member(id+'rope',M.rope,V(ox,.92,ez),V(s*f(29.5),.92,ez),.022,{parent:z.group});
+ const ex=s*f(10),ez=f(-117),ox=s*f(36);
+ for(let k=0;k<=5;k++){const zz=f(-136)+k*(f(19)/5);cyl(id+'stan',M.gold,.035,1,ex,.5,zz,{parent:z.group});}
+ for(let k=0;k<4;k++){const zz=f(-136)+k*(f(19)/5);member(id+'rope',M.rope,V(ex,.92,zz),V(ex,.92,zz+f(19)/5),.022,{parent:z.group});}
+ cyl(id+'stan',M.gold,.035,1,ox,.5,ez,{parent:z.group});member(id+'rope',M.rope,V(ox,.92,ez),V(ex,.92,ez),.022,{parent:z.group});
 }
 // family: 20 padded seats, two rows of ten across 40 ft
 {const z=ZM.family,parts=chairParts('family',z).map(p=>[p.key.slice(z.id.length),p.geo,p.mat,p.m]);
@@ -626,8 +626,8 @@ const chevC=signCanvas(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#ff
 const chevT=new THREE.CanvasTexture(chevC);
 const chevMats=[];
 const ROUTES=[
- {zone:'vvip',pts:[[135,212],[135,-94],[26,-94],[26,-97.6]],w:f(5)},
- {zone:'vip',pts:[[-135,212],[-135,-94],[-26,-94],[-26,-97.6]],w:f(5)},
+ {zone:'vvip',pts:[[135,212],[135,-138],[24,-138],[24,-135.6]],w:f(5)},
+ {zone:'vip',pts:[[-135,212],[-135,-138],[-24,-138],[-24,-135.6]],w:f(5)},
  {zone:'family',pts:[[0,212],[0,-94.6]],w:f(6)},
  {zone:'general',pts:[[-60,212],[-60,166]],w:f(14)},
  {zone:'general',pts:[[60,212],[60,166]],w:f(14)},
