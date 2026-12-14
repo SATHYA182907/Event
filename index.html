@@ -520,12 +520,12 @@ for(const s of[-1,1]){const xi=s*f(5),xo=s*f(125),zf=f(-62),zr=f(138);
  barrier(xi,zr,xo,zr,[[f(55),f(16)]]);}
 
 /* ---------- ground areas ---------- */
-walk(0,f(-185),f(300),f(30),0x9a958c);                       // backstage / service
+walk(0,f(-185),f(300),f(30),0x9a958c);                       // backstage / firework
 for(const s of[-1,1])walk(s*f(135),f(15),f(10),f(370));      // walking corridors
 walk(0,f(169),f(260),f(62),0xd9d2e6);                      // rear open area
 walk(0,f(38),f(10),f(200));                                   // centre aisle
 decal('REAR OPEN AREA',f(70),f(9),f(-30),f(169),0,.4);
-decal('BACKSTAGE / SERVICE AREA',f(110),f(9),f(55),f(-185),0,.35);
+decal('BACKSTAGE / FIREWORK AREA',f(110),f(9),f(55),f(-185),0,.35);
 
 /* ---------- truss ---------- */
 function truss(a,b,size=.42){const d=b.clone().sub(a),L=d.length(),dir=d.clone().normalize();const ref=Math.abs(dir.y)>.9?V(1,0,0):V(0,1,0);const s=V().crossVectors(dir,ref).normalize(),u=V().crossVectors(s,dir).normalize(),h=size/2;
@@ -706,7 +706,7 @@ PINS.push({t:'Ramp · 10 × 15 ft · 6 ft high',p:V(0,SH+.5,f(-132.5)),k:'d',grp
 PINS.push({t:'5 ft',p:V(f(7.5),.6,f(-128)),k:'d',grp:'stage'});
 PINS.push({t:'28 ft',p:V(0,.6,f(-111)),k:'d',grp:'family'});PINS.push({t:'15 ft gap',p:V(f(-12),.6,f(-69.5)),k:'d',grp:'family'});
 PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(38)),k:'d',grp:'family'});
-PINS.push({t:'Backstage / service · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d',grp:'backstage'});
+PINS.push({t:'Backstage / firework · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d',grp:'backstage'});
 for(const s of[-1,1])PINS.push({t:'Walking corridor · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d',grp:'stalls'});
 PINS.push({t:'Rear open area · 62 ft',p:V(f(-30),1.4,f(169)),k:'d',grp:'general'});
 PINS.push({t:'Standing block · 120 × 200 ft',p:V(f(65),1.4,f(85)),k:'d',grp:'general'});
@@ -854,7 +854,7 @@ let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=perf
 
 /* ---------- presentation ---------- */
 const STEPS=[
- {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['20','stalls'],['3','emergency exits']]},
+ {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage and firework area across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['20','stalls'],['3','emergency exits']]},
  {kick:'Main stage',title:'Stage, ramp and LED screen',text:'A 40 × 30 ft stage at 6 ft high with a 10 × 15 ft ramp at the same height, lit by three focus lights on each side. One 29 × 22 ft LED screen stands on the stage under a lighting truss with moving heads and hung speakers. It shows the organiser’s logo and the event details.',view:'stage',zone:null,facts:[['40 × 30 ft','stage'],['10 × 15 ft','ramp'],['29 × 22 ft','LED screen'],['6 ft','stage height']]},
  ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:z.stats})),
  {kick:'Stalls & corridors',title:'Stalls and walking corridors',text:'Ten stalls, S1 to S10, line each side of the ground in two groups of five with a 20 ft gap between them. Each stall is 10 ft deep with a 28 ft frontage, and the row runs the full side between the emergency exits, facing a 10 ft walking corridor.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['2 × 5','groups per side'],['28 ft','stall frontage'],['10 ft','corridor, both sides']]},
