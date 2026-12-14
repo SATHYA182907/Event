@@ -600,8 +600,10 @@ PINS.push({t:'Ramp focus lights · 3 each side',p:V(-RW/2-1.2,SH+.5,f(-127)),k:'
 
 /* ---------- stalls: S1–S10 each side, 10 ft wide ---------- */
 const stallRoof=std(0xf4f1ea,.8,0,{side:THREE.DoubleSide});
-for(const s of[-1,1])for(let i=0;i<10;i++){const cz=f(-130+26*i+13);
- withFrame(s*f(145),cz,-s*PI/2,()=>{const W=f(26)-.35,D=f(10)-.25;
+// two groups of five, 28 ft frontage each, with a 20 ft gap between the groups; runs between the side emergency exits
+const SL=28,SG=20,STZ0=-137;
+for(const s of[-1,1])for(let i=0;i<10;i++){const cz=f(STZ0+i*SL+(i>=5?SG:0)+SL/2);
+ withFrame(s*f(145),cz,-s*PI/2,()=>{const W=f(SL)-.35,D=f(10)-.25;
   box('stfl',M.deck,W,.12,D,0,.06,0);box('stwall',M.white,W,2.7,.08,0,1.35,-D/2+.04);
   for(const x of[-W/2+.04,W/2-.04])box('stside',M.white,.08,2.7,D,x,1.35,0);
   box('stroof',stallRoof,W+.25,.08,D+.35,0,2.86,.1,0,{});
@@ -612,7 +614,7 @@ for(const s of[-1,1])for(let i=0;i<10;i++){const cz=f(-130+26*i+13);
   const fm=std(0xffffff,.5,0,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.5});
   const fa=new THREE.Mesh(new THREE.PlaneGeometry(W-.3,.5),fm);fa.applyMatrix4(FR.clone().multiply(mtx(0,2.58,D/2+.03)));scene.add(fa);
   box('stfasb',M.black,W-.2,.6,.05,0,2.58,D/2);});}
-for(const s of[-1,1])PINS.push({t:'Stalls S1–S10 · 10 ft wide',p:V(s*f(145),4,f(-5)),k:'d',grp:'stalls'});
+for(const s of[-1,1]){PINS.push({t:'Stalls S1–S10 · two groups of 5',p:V(s*f(145),4,f(-20)),k:'d',grp:'stalls'});PINS.push({t:'20 ft gap',p:V(s*f(145),1.4,f(13)),k:'d',grp:'stalls'});}
 
 /* ---------- fence, gates, exits ---------- */
 const fenceC=(()=>{const c=canvas(128,128),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,128,128);x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<=128;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(128,i);x.stroke();}return c;})();
@@ -850,7 +852,7 @@ const STEPS=[
  {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['20','stalls'],['4','emergency exits']]},
  {kick:'Main stage',title:'Stage, ramp and LED screen',text:'A 40 × 30 ft stage at 6 ft high with a 10 × 15 ft ramp at the same height, lit by three focus lights on each side. One 29 × 22 ft LED screen stands on the stage under a lighting truss with moving heads and hung speakers. It shows the organiser’s logo and the event details.',view:'stage',zone:null,facts:[['40 × 30 ft','stage'],['10 × 15 ft','ramp'],['29 × 22 ft','LED screen'],['6 ft','stage height']]},
  ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:z.stats})),
- {kick:'Stalls & corridors',title:'Stalls and walking corridors',text:'Ten 10 ft wide stalls, S1 to S10, line each side of the ground. They face a 10 ft walking corridor that runs the full length between the stalls and the main event area.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['10 ft','stall width'],['10 ft','corridor, both sides']]},
+ {kick:'Stalls & corridors',title:'Stalls and walking corridors',text:'Ten stalls, S1 to S10, line each side of the ground in two groups of five with a 20 ft gap between them. Each stall is 10 ft deep with a 28 ft frontage, and the row runs the full side between the emergency exits, facing a 10 ft walking corridor.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['2 × 5','groups per side'],['28 ft','stall frontage'],['10 ft','corridor, both sides']]},
  {kick:'Access & circulation',title:'Entries and circulation',text:'Everyone comes in from the rear. VVIP and VIP guests walk the side corridors to their lounges. Families use the 10 ft centre aisle. General admission crosses the rear open area into the standing blocks. Four emergency exits sit on the side fences.',view:'routes',zone:null,routes:true,facts:[['Gold · ruby','VVIP & VIP routes'],['Teal','family aisle'],['Blue','general'],['4','emergency exits']]},
  {kick:'Summary',title:'Four zones, one clear plan',text:'Gold for VVIP, ruby for VIP, teal for Family and blue for General admission. The same colours run through the seating, floors, signs and routes.',view:'iso',zone:null,facts:ZONES.map(z=>[z.short,z.name])},
 ];
