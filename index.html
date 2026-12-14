@@ -59,6 +59,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #legBody{display:block}
 #legHead{display:flex;justify-content:space-between;align-items:center}
 #legMin{display:none}
+#legCol{display:grid;margin:-6px -6px -6px 8px;width:32px;height:32px;min-height:32px}
+#legCol svg{transition:transform .25s}
+#legend.mini #legCol svg{transform:rotate(180deg)}
+#legend.mini #legBody{display:none}
+#legend.mini{width:auto;padding:12px 14px}
 
 /* views toolbar */
 #views{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;max-width:calc(100vw - 24px);overflow-x:auto}
@@ -140,6 +145,8 @@ body.presenting #presBtn{background:#fff}
  #legend{right:10px;top:auto;bottom:140px;width:270px}
  #legBody{display:none}#legend.open #legBody{display:block}
  #legMin{display:grid}
+ #legCol{display:none}
+ #legend.mini #legBody{display:none}#legend.mini.open #legBody{display:block}
  #card{left:10px;right:10px;width:auto;bottom:84px}
  #views{bottom:10px}
  #views button span{display:none}
@@ -221,7 +228,7 @@ body.presenting #presBtn{background:#fff}
 </div>
 
 <aside id="legend" class="panel">
- <div id="legHead"><h2>Ticket zones · tap to highlight</h2><button id="legMin" class="eye" aria-label="Show or hide zone legend"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+ <div id="legHead"><h2>Ticket zones · tap to highlight</h2><button id="legMin" class="eye" aria-label="Show or hide zone legend"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="legCol" class="eye" aria-label="Minimise panel" title="Minimise panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
  <div id="legBody">
   <div id="zlist"></div>
   <div class="opts">
@@ -769,6 +776,7 @@ function toggleZone(id,force){const z=ZM[id];const v=force!==undefined?force:!z.
 $('#zlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eye)toggleZone(b.dataset.eye);else if(b.dataset.z)select(selected===b.dataset.z?null:b.dataset.z,selected!==b.dataset.z);});
 $('#cardX').onclick=()=>select(null);
 $('#legMin').onclick=()=>$('#legend').classList.toggle('open');
+$('#legCol').onclick=()=>{const L=$('#legend'),m=L.classList.toggle('mini');$('#legCol').setAttribute('aria-label',m?'Expand panel':'Minimise panel');$('#legCol').title=m?'Expand panel':'Minimise panel';};
 // phones: day/evening switch lives inside the legend sheet; plan dimensions start hidden
 function placeMode(){const m=$('#mode');if(isPhone.matches){if(m.parentNode!==$('#legBody'))$('#legBody').prepend(m);}else if(m.parentNode!==$('#topr'))$('#topr').prepend(m);}
 placeMode();
