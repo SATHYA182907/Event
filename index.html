@@ -854,6 +854,18 @@ function personPick(x,y,z,label){const id='person'+PEOPLE.length,m=new THREE.Mes
  for(const x of[-30,-16,16,30])bouncer(x,-176,0,'Backstage · behind the stage');          // backstage, facing the back fence
  PINS.push({t:'Security · 4 bouncers behind the stage',p:V(f(-16),2.6,f(-176)),k:'g',grp:'stage'});}
 
+/* ---------- celebrity on the ramp, facing the audience ---------- */
+{const cz=f(-130),suit=std(0xf4efe4,.45,.05),gold=std(0xd4af37,.3,.8),dark=std(0x141417,.6,.1),skinC=std(0x9a6a48,.6,0),SPHC=new THREE.SphereGeometry(1,16,10);
+ personPick(0,SH,cz,'Celebrity');PINS.push({t:'Celebrity',p:V(0,SH+2.5,cz),k:'g',grp:'stage'});
+ withFrame(0,cz,PI,()=>{                                            // local front is −z, so PI faces the audience
+  for(const dx of[-.1,.1]){cyl('celLeg',dark,.085,.92,dx,SH+.46,0);box('celShoe',dark,.11,.07,.24,dx,SH+.035,-.05);}
+  cyl('celBody',suit,.24,.72,0,SH+1.28,0);box('celLapel',gold,.06,.42,.02,-.07,SH+1.4,-.235);box('celLapel',gold,.06,.42,.02,.07,SH+1.4,-.235);
+  box('celShirt',dark,.1,.4,.02,0,SH+1.38,-.24);cyl('celBelt',gold,.245,.05,0,SH+.94,0);
+  addI('celHead',SPHC,skinC,mtx(0,SH+1.82,0,0,.12,.145,.12));addI('celHair',SPHC,dark,mtx(0,SH+1.88,.02,0,.125,.09,.125));
+  box('celShades',dark,.2,.045,.03,0,SH+1.84,-.115);
+  member('celArm',suit,fp(.3,1.56+SH,0),fp(.5,2.1+SH,-.08),.065);addI('celHand',SPHC,skinC,mtx(.52,SH+2.16,-.09,0,.055,.06,.05));      // waving
+  member('celArm',suit,fp(-.3,1.56+SH,0),fp(-.36,1.05+SH,-.08),.065);addI('celHand',SPHC,skinC,mtx(-.37,SH+1,-.09,0,.05,.06,.05));});}
+
 /* ---------- camera platform in front of the ramp (event coverage) ---------- */
 {const cz=f(-112),W=f(9),D=f(13),H=f(1.5);
  box('camBase',M.black,W-.06,H-.04,D-.06,0,H/2,cz);box('camDeck',M.deck,W,.08,D,0,H,cz);
@@ -985,8 +997,9 @@ const SFX={on:true,last:performance.now(),acc:0};
  for(const s of[-1,1])for(const x of[3.45,4.6])fountain(s*x,SZ1+.35,0);
  // ramp: three each side, between the focus and disco lights
  for(const s of[-1,1])[-136.25,-131.25,-126.4].forEach((zf,k)=>fountain(s*(RW/2-.22),f(zf),.5+k*.35));
- // smoke: two on the stage front beside the ramp, two at the foot of the ramp
- for(const s of[-1,1]){smoker(s*2.25,SZ1+.35,V(s*.6,0,.8).normalize());smoker(s*(RW/2-.22),f(-139.2),V(-s*.4,0,.9).normalize());}
+ // smoke: two on the stage front beside the ramp, two at the front of the ramp
+ // stage machines blow back across the stage; ramp machines sit at the front tip of the ramp and blow back along it
+ for(const s of[-1,1]){smoker(s*2.25,SZ1+.35,V(s*.25,0,-1).normalize());smoker(s*.85,RZ1-.24,V(-s*.12,0,-1).normalize());}
  PINS.push({t:'Cold-spark fountains · 4 on stage, 6 on the ramp',p:V(-4,SH+1.4,SZ1+.35),k:'g',grp:'stage'});PINS.push({t:'Smoke machines · 4',p:V(2.25,SH+1,SZ1+.35),k:'g',grp:'stage'});}
 function sfxEmit(S,x,y,z,vx,vy,vz,c,life){const k=S.i;S.i=(S.i+1)%S.N;S.pos.set([x,y,z],k*3);S.vel.set([vx,vy,vz],k*3);S.base.set(c,k*3);S.life[k]=life;S.max[k]=life;}
 function sfxStep(S,dt,grav,drag,fade){let n=0;const P=S.pos,Vv=S.vel,C=S.col,B=S.base;
@@ -1000,7 +1013,7 @@ function sfxUpdate(){const now=performance.now(),dt=Math.min((now-SFX.last)/1000
   for(const F of SFX.fountains){const cyc=(t-F.ph)%11;if(cyc<0||cyc>5)continue;const n=Math.random()<dt*140%1?Math.ceil(dt*140):Math.floor(dt*140);
    for(let i=0;i<n;i++){const a=Math.random()*PI*2,r=Math.random()*.35;sfxEmit(SFX.spark,F.p.x,F.p.y,F.p.z,Math.cos(a)*r,5.2+Math.random()*1.6,Math.sin(a)*r,Math.random()<.3?[1,1,.9]:[1,.78,.38],.9+Math.random()*.5);}}
   // smoke rolls out low and drifts
-  SFX.acc+=dt;if(SFX.acc>.09){SFX.acc=0;for(const M2 of SFX.smokers){const sp=1.4+Math.random()*.8;sfxEmit(SFX.smoke,M2.p.x,M2.p.y,M2.p.z,M2.dir.x*sp+(Math.random()-.5)*.3,.12+Math.random()*.15,M2.dir.z*sp+(Math.random()-.5)*.3,[.02,.021,.025],4.5+Math.random()*2);}}}
+  SFX.acc+=dt;if(SFX.acc>.09){SFX.acc=0;for(const M2 of SFX.smokers){const sp=.9+Math.random()*.6;sfxEmit(SFX.smoke,M2.p.x,M2.p.y,M2.p.z,M2.dir.x*sp+(Math.random()-.5)*.3,.12+Math.random()*.15,M2.dir.z*sp+(Math.random()-.5)*.3,[.009,.0095,.011],4.5+Math.random()*2);}}}
  sfxStep(SFX.spark,dt,7.5,.9,l=>l<.35?l/.35*(.5+.5*Math.random()):1);
  sfxStep(SFX.smoke,dt,-.03,.45,l=>Math.min(1,(1-l)*2.5)*Math.min(1,l*2));}
 tog('#tFx',v=>SFX.on=v);
