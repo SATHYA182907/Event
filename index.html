@@ -416,28 +416,28 @@ function decal(text,w,h,x,z,ry=0,op=.5,parent=scene){const t=ctex(signCanvas(102
 /* ---------- zones (from the plan) ---------- */
 const ZONES=[
  {id:'vvip',name:'VVIP',full:'VVIP',color:'#d4af37',rects:[[5,-125,65,-85]],side:1,
-  tag:'Sofa lounge beside the ramp',gate:'Gate A',gateNote:'Rear entry, right-hand corridor',legend:'20 sofa seats · Gate A',pinSub:'20 sofa seats',short:'20 sofa seats',
-  desc:'Twenty sofa seats on an L-shaped sofa in a 60 × 40 ft lounge on the right of the ramp, lined up corner to corner with the family section behind it: the closest seats in the venue. Guests enter through Gate A and walk a private, barriered gold pathway beside the right standing block straight to the lounge.',
+  tag:'Sofa lounge beside the ramp',gate:'Gate C',gateNote:'Shared entry, centre aisle',legend:'20 sofa seats · Gate C',pinSub:'20 sofa seats',short:'20 sofa seats',
+  desc:'Twenty sofa seats on an L-shaped sofa in a 60 × 40 ft lounge on the right of the ramp, lined up corner to corner with the family section behind it: the closest seats in the venue. Guests enter through Gate C, shared with VIP and families, and walk up the 10 ft centre aisle on a gold carpet to the lounge.',
   stats:[['20','sofa seats'],['60 × 40','ft lounge'],['5 ft','to family']],
-  feats:['L-shaped sofa lounge with coffee tables','Beside the ramp, lined up with the family section','Gate A and a private barriered pathway beside the standing area','Roped off from the family seats','5 bouncers on duty'],
+  feats:['L-shaped sofa lounge with coffee tables','Beside the ramp, lined up with the family section','Gate C and the centre aisle, shared with VIP and family','Roped off from the family seats','5 bouncers on duty'],
   cam:{p:[25,14,-15],t:[10.7,.5,-32],fov:50}},
  {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',rects:[[-65,-125,-5,-85]],side:-1,
-  tag:'Sofa lounge beside the ramp',gate:'Gate B',gateNote:'Rear entry, left-hand corridor',legend:'20 sofa seats · Gate B',pinSub:'20 sofa seats',short:'20 sofa seats',
-  desc:'Twenty sofa seats on an L-shaped sofa in a 60 × 40 ft lounge on the left of the ramp, lined up corner to corner with the family section behind it and mirroring VVIP. VIP guests enter through Gate B and walk a private, barriered ruby pathway beside the left standing block, kept apart from the standing crowd and the stall shoppers.',
+  tag:'Sofa lounge beside the ramp',gate:'Gate C',gateNote:'Shared entry, centre aisle',legend:'20 sofa seats · Gate C',pinSub:'20 sofa seats',short:'20 sofa seats',
+  desc:'Twenty sofa seats on an L-shaped sofa in a 60 × 40 ft lounge on the left of the ramp, lined up corner to corner with the family section behind it and mirroring VVIP. VIP guests enter through Gate C, shared with VVIP and families, and walk up the 10 ft centre aisle on a ruby carpet to the lounge.',
   stats:[['20','sofa seats'],['60 × 40','ft lounge'],['5 ft','to family']],
-  feats:['L-shaped sofa lounge with coffee tables','Beside the ramp, lined up with the family section','Gate B and a private barriered pathway beside the standing area','Mirrors the VVIP lounge across the ramp','5 bouncers on duty'],
+  feats:['L-shaped sofa lounge with coffee tables','Beside the ramp, lined up with the family section','Gate C and the centre aisle, shared with VVIP and family','Mirrors the VVIP lounge across the ramp','5 bouncers on duty'],
   cam:{p:[-25,14,-15],t:[-10.7,.5,-32],fov:50}},
  {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',rects:[[-65,-80,-5,-40],[5,-80,65,-40]],
   tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'30 seats · Gate C',pinSub:'15 seats each',short:'30 seats',
-  desc:'Thirty padded seats in two 60 × 40 ft sections of fifteen, one either side of the 10 ft centre aisle, with a 5 ft gap to the standing area behind them. Families enter through Gate C at the rear and walk straight up the 10 ft centre aisle.',
+  desc:'Thirty padded seats in two 60 × 40 ft sections of fifteen, one either side of the 10 ft centre aisle, with a 5 ft gap to the standing area behind them. Families enter through Gate C at the rear, shared with VIP and VVIP guests, and walk straight up the 10 ft centre aisle.',
   stats:[['30','seats'],['2 × 15','sections × seats'],['60 × 40','ft each']],
   feats:['Two sections of fifteen padded seats','Either side of the centre aisle','Gate C and the 10 ft centre aisle','5 ft buffer to the standing area','2 bouncers at the entrance'],
   cam:{p:[20,15,6],t:[0,.5,-18.3],fov:50}},
  {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-105,-35,-5,165],[5,-35,105,165]],
   tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks · Gates D1–D2',pinSub:'Standing',short:'2 standing blocks',
-  desc:'Two standing blocks of 100 × 200 ft either side of a 10 ft centre aisle, starting 5 ft behind the family seats. Barriers line each block, with the private VIP and VVIP pathways beside them and the stalls walkways beyond, and Gates D1 and D2 open into the rear open area behind them.',
+  desc:'Two standing blocks of 100 × 200 ft either side of a 10 ft centre aisle, starting 5 ft behind the family seats. Barriers line each block, with the stalls walkways beyond them, and Gates D1 and D2 open into the rear open area behind them.',
   stats:[['40,000','sq ft standing'],['100 × 200','ft per block'],['10 ft','centre aisle']],
-  feats:['Two barriered standing blocks','10 ft centre aisle between them','VIP and VVIP pathways, then stalls, on both sides','Gates D1 and D2 through the rear open area','18 bouncers along the centre aisle'],
+  feats:['Two barriered standing blocks','10 ft centre aisle between them','Stalls walkways and stalls on both sides','Gates D1 and D2 through the rear open area','18 bouncers along the centre aisle'],
   cam:{p:[-46,26,62],t:[0,0,8],fov:45}},
 ];
 const ZM={};ZONES.forEach(z=>ZM[z.id]=z);
@@ -505,7 +505,7 @@ for(const id of['vip','vvip']){const z=ZM[id],s=z.side,col=new THREE.Color(z.col
  for(const zc of[-100,-111]){box(id+'tab',M.black,.72,.36,1.8,s*f(56.5),.18,f(zc),0,{parent:z.group});box(id+'tabt',tableTop,.78,.04,1.86,s*f(56.5),.38,f(zc),0,{parent:z.group});}
  // rope stanchions along the inner (aisle) side
  const ex=s*f(5);
- for(let k=0;k<=8;k++){const zz=f(-125)+k*f(5);cyl(id+'stan',M.gold,.035,1,ex,.5,zz,{parent:z.group});if(k<8)member(id+'rope',M.rope,V(ex,.92,zz),V(ex,.92,zz+f(5)),.022,{parent:z.group});}
+ for(let k=0;k<=8;k++){const zz=f(-125)+k*f(5);cyl(id+'stan',M.gold,.035,1,ex,.5,zz,{parent:z.group});if(k<8&&k!==4&&k!==5)member(id+'rope',M.rope,V(ex,.92,zz),V(ex,.92,zz+f(5)),.022,{parent:z.group});}
 }
 // family: 30 padded seats in two 60 × 40 ft sections (3 rows × 5 each) either side of the centre aisle, 5 ft in front of the standing area
 {const z=ZM.family,parts=chairParts('family',z).map(p=>[p.key.slice(z.id.length),p.geo,p.mat,p.m]);
@@ -517,10 +517,7 @@ function barrier(x0,z0,x1,z1,gaps=[]){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)
  while(t<L-.1){const seg=Math.min(2,L-t),c=t+seg/2;if(!gaps.some(([g,w])=>Math.abs(c-g)<w/2+seg/2)){const x=x0+dx*c,z=z0+dz*c;box('barR',M.metal,seg-.04,.05,.05,x,1.05,z,ry);box('barR',M.metal,seg-.04,.035,.035,x,.3,z,ry);box('barP',M.metal,.05,1.08,.05,x0+dx*t,.54,z0+dz*t,ry);box('barF',M.metal,.08,.04,.9,x0+dx*t,.02,z0+dz*t,ry);for(let k=1;k<5;k++){const tt=t+seg*k/5;box('barV',M.metal,.018,.75,.018,x0+dx*tt,.68,z0+dz*tt,ry);}}t+=seg;}}
 for(const s of[-1,1]){const xi=s*f(5),xo=s*f(105),zf=f(-35),zr=f(165);
  barrier(xi,zf,xo,zf);barrier(xi,zf,xi,zr);barrier(xo,zf,xo,zr);
- barrier(xi,zr,xo,zr,[[f(55),f(16)]]);
- // private VIP (left) / VVIP (right) pathway beside each standing block, x 105–127 ft, barriered off from the stalls walkway;
- // one crossing at z 178 ft in the rear open area keeps the stalls and the rear emergency exits reachable
- barrier(s*f(127),f(-35),s*f(127),f(198),[[f(213),f(12)]]);barrier(s*f(105),f(165),s*f(105),f(198),[[f(13),f(12)]]);}
+ barrier(xi,zr,xo,zr,[[f(55),f(16)]]);}
 
 /* ---------- ground areas ---------- */
 walk(0,f(-185),f(300),f(30),0x9a958c);                       // backstage / firework
@@ -631,9 +628,7 @@ function fenceRun(x0,z0,x1,z1,gaps){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L
    const px=x0+dx*(a+pl*i),pz=z0+dz*(a+pl*i);box('fpost',M.metal,.06,2.2,.06,px,1.1,pz);box('ffoot',M.concrete,.25,.14,.7,px,.07,pz,ry);}
   const px=x0+dx*b,pz=z0+dz*b;box('fpost',M.metal,.06,2.2,.06,px,1.1,pz);box('ffoot',M.concrete,.25,.14,.7,px,.07,pz,ry);}}
 const GATES=[
- {id:'A',zone:'vvip',side:'B',c:f(116),w:f(10),title:'GATE A · VVIP',lanes:1,counters:false},
- {id:'B',zone:'vip',side:'B',c:f(-116),w:f(10),title:'GATE B · VIP',lanes:1,counters:false},
- {id:'C',zone:'family',side:'B',c:0,w:f(10),title:'GATE C · FAMILY',lanes:2,counters:false},
+   {id:'C',zone:'family',also:['vip','vvip'],side:'B',c:0,w:f(12),title:'GATE C · VIP · VVIP · FAMILY',lanes:3,counters:false,pin:'Gate C · VIP, VVIP & family entry'},
  {id:'D1',zone:'general',side:'B',c:f(-60),w:f(26),title:'GATE D1 · GENERAL',lanes:4},
  {id:'D2',zone:'general',side:'B',c:f(60),w:f(26),title:'GATE D2 · GENERAL',lanes:4},
 ];
@@ -668,7 +663,7 @@ function gate(g){const z=ZM[g.zone],o=sideOf(g.side,g.c);
   if(g.counters!==false){  const cw=Math.min(3,g.w/3);for(const s of g.w>12?[-1,-.35,.35,1]:[-1,1]){const cx=s*(g.w/2-cw/2);box('tcount',M.counter,cw,1.05,.8,cx,.53,8.2);box('tctop',M.white,cw+.1,.05,.9,cx,1.08,8.2);
    for(const px of[-cw/2+.05,cw/2-.05])for(const pz of[7.8,8.9])cyl('tcpost',M.metal,.035,2.6,cx+px,1.3,pz);
    box('tcroof'+g.zone,new THREE.MeshStandardMaterial({color:new THREE.Color(z.color),roughness:.8}),cw+.4,.12,1.6,cx,2.66,8.35);}}
-  PINS.push({t:g.pin||('Gate '+g.id+' · '+(g.zone==='general'?'General':z.name)+' entry'),p:fp(0,H+.6,0),k:'g',zone:g.zone});if(g.also)PINS.push({t:g.pin,p:fp(0,H+.6,0),k:'g',zone:g.also,dup:1});
+  PINS.push({t:g.pin||('Gate '+g.id+' · '+(g.zone==='general'?'General':z.name)+' entry'),p:fp(0,H+.6,0),k:'g',zone:g.zone});if(g.also)[].concat(g.also).forEach(a=>PINS.push({t:g.pin,p:fp(0,H+.6,0),k:'g',zone:a,dup:1}));
   PINS.push({t:'Security & ticket check',p:fp(g.w/2-1,2.9,6.5),k:'g',small:1,zone:g.zone});
  });}
 GATES.forEach(gate);
@@ -687,9 +682,9 @@ const chevC=signCanvas(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#ff
 const chevT=new THREE.CanvasTexture(chevC);
 const chevMats=[];
 const ROUTES=[
- {zone:'vvip',pts:[[116,212],[116,-138],[30,-138],[30,-125.6]],w:f(8)},
- {zone:'vip',pts:[[-116,212],[-116,-138],[-30,-138],[-30,-125.6]],w:f(8)},
- {zone:'family',pts:[[0,212],[0,-60]],w:f(6)},
+ {zone:'vvip',pts:[[2.5,-38],[2.5,-100],[5.4,-100]],w:f(4)},
+ {zone:'vip',pts:[[-2.5,-38],[-2.5,-100],[-5.4,-100]],w:f(4)},
+ {zone:'family',pts:[[0,212],[0,-38]],w:f(6)},
  {zone:'general',pts:[[-60,212],[-60,166]],w:f(14)},
  {zone:'general',pts:[[60,212],[60,166]],w:f(14)},
 ].map(r=>({...r,pts:r.pts.map(([x,z])=>[f(x),f(z)])}));
@@ -711,7 +706,7 @@ PINS.push({t:'Ramp · 10 × 15 ft · 6 ft high',p:V(0,SH+.5,f(-132.5)),k:'d',grp
 PINS.push({t:'Two sections · 60 × 40 ft each',p:V(f(-35),.6,f(-82)),k:'d',grp:'family'});PINS.push({t:'5 ft gap',p:V(f(-20),.6,f(-37.5)),k:'d',grp:'family'});
 PINS.push({t:'Centre aisle · 10 ft',p:V(0,1.2,f(65)),k:'d',grp:'family'});
 PINS.push({t:'Backstage / firework · 300 × 30 ft',p:V(f(10),3,f(-185)),k:'d',grp:'backstage'});
-for(const s of[-1,1]){PINS.push({t:'Stalls walkway · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d',grp:'stalls'});PINS.push({t:'Crossing to the stalls',p:V(s*f(116),1.4,f(178)),k:'d',grp:'stalls'});PINS.push({t:(s>0?'VVIP':'VIP')+' pathway · 22 ft',p:V(s*f(116),1.4,f(60)),k:'d',grp:s>0?'vvip':'vip'});}
+for(const s of[-1,1]){PINS.push({t:'Stalls walkway · 10 ft',p:V(s*f(135),1.4,f(100)),k:'d',grp:'stalls'});}
 PINS.push({t:'Rear open area · 35 ft',p:V(f(-30),1.4,f(182.5)),k:'d',grp:'general'});
 PINS.push({t:'Standing block · 100 × 200 ft',p:V(f(55),1.4,f(110)),k:'d',grp:'general'});
 
@@ -876,11 +871,11 @@ let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=perf
 
 /* ---------- presentation ---------- */
 const STEPS=[
- {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage and firework area across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['30','bouncers'],['20','stalls'],['5 + 4','gates + emergency exits']]},
+ {kick:'Venue overview · 31 Dec 2026, 6 PM onwards',title:'Uptown Confetti at Goldwins, Coimbatore',text:'The model follows the 300 × 400 ft site plan: backstage and firework area across the top, the stage and ramp at the centre, VIP and VVIP sofa lounges either side of the ramp, family seating in front and two standing blocks behind. Stalls and 10 ft walking corridors line both sides.',view:'overview',zone:null,facts:[['300 × 400 ft','ground'],['4','ticket zones'],['30','bouncers'],['20','stalls'],['3 + 4','gates + emergency exits']]},
  {kick:'Main stage',title:'Stage, ramp and LED screen',text:'A 40 × 30 ft stage at 6 ft high with a 10 × 15 ft ramp at the same height, lit by three focus lights on each side. One 29 × 22 ft LED screen stands on the stage under a lighting truss with moving heads and hung speakers. It shows the organiser’s logo and the event details.',view:'stage',zone:null,facts:[['40 × 30 ft','stage'],['10 × 15 ft','ramp'],['29 × 22 ft','LED screen'],['6 ft','stage height']]},
  ...ZONES.map(z=>({kick:'Ticket zone',zone:z.id,title:z.name,text:z.desc,cam:z.cam,facts:[...z.stats,[z.gate,z.gateNote]]})),
  {kick:'Stalls & walkways',title:'Stalls and stalls walkways',text:'Ten stalls, S1 to S10, line each side of the ground in two groups of five with a 20 ft gap between them. Each stall is 10 ft deep with a 28 ft frontage, and the row runs the full side between the emergency exits, facing a 10 ft stalls walkway for shoppers.',view:'stalls',zone:null,facts:[['20','stalls, 10 per side'],['2 × 5','groups per side'],['28 ft','stall frontage'],['10 ft','corridor, both sides']]},
- {kick:'Access & circulation',title:'Entries and circulation',text:'Everyone enters from the rear. VVIP (Gate A) and VIP (Gate B) walk private, barriered pathways beside the standing blocks to their lounges; the side corridors are the stalls walkway. Families use Gate C and the 10 ft centre aisle. General admission enters through Gates D1 and D2 into the rear open area and on into the standing blocks. Four emergency exits sit on the side fences.',view:'routes',zone:null,routes:true,facts:[['A · B','VVIP & VIP'],['C','family'],['D1 · D2','general'],['4','emergency exits']]},
+ {kick:'Access & circulation',title:'Entries and circulation',text:'Everyone enters from the rear. VIP, VVIP and family guests share Gate C and walk up the 10 ft centre aisle to their areas; the side corridors are the stalls walkway. General admission enters through Gates D1 and D2 into the rear open area and on into the standing blocks. Four emergency exits sit on the side fences.',view:'routes',zone:null,routes:true,facts:[['C','VIP, VVIP & family'],['D1 · D2','general'],['4','emergency exits']]},
  {kick:'Summary',title:'Four zones, one clear plan',text:'Gold for VVIP, ruby for VIP, teal for Family and blue for General admission. The same colours run through the seating, floors, signs, gates and routes.',view:'iso',zone:null,facts:ZONES.map(z=>[z.short,z.name])},
 ];
 let step=0,playing=null;
