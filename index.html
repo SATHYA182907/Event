@@ -238,6 +238,7 @@ body.presenting #presBtn{background:#fff}
    <button class="tog on" id="tLabels">Labels &amp; facilities<i></i></button>
    <button class="tog on" id="tDims">Plan dimensions<i></i></button>
    <button class="tog on" id="tBeams">Stage light beams<i></i></button>
+   <button class="tog on" id="tFx">Stage sparklers &amp; smoke<i></i></button>
    <button class="tog" id="tCrowd">Crowd · full house<i></i></button>
    <button id="fwBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Launch fireworks</span></button>
   </div>
@@ -967,6 +968,42 @@ function buildCrowd(){if(CROWD.built)return;CROWD.built=true;
   const im=new THREE.InstancedMesh(G[k],mat,o[k].length);o[k].forEach(([m,c],i)=>{im.setMatrixAt(i,m);im.setColorAt(i,c3.set(c));});
   im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=false;im.frustumCulled=false;ZM[id].group.add(im);CROWD.meshes.push(im);}}
  $('#tCrowd').firstChild.textContent='Crowd · '+CROWD.count.toLocaleString('en-IN')+' guests';}
+/* ---------- stage effects: cold-spark fountains and smoke machines between the stage-front and ramp lights ---------- */
+const SFX={on:true,last:performance.now(),acc:0};
+{const mk=(N,size,blend)=>{const pos=new Float32Array(N*3).fill(-999),col=new Float32Array(N*3),g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(col,3).setUsage(THREE.DynamicDrawUsage));
+  const sc=canvas(64,64),sx=sc.getContext('2d'),gr=sx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(blend?.15:.5,'rgba(255,255,255,'+(blend?.55:.35)+')');gr.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=gr;sx.fillRect(0,0,64,64);
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({size,map:new THREE.CanvasTexture(sc),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false}));pts.frustumCulled=false;pts.renderOrder=7;scene.add(pts);
+  return {N,i:0,pts,pos,col,vel:new Float32Array(N*3),life:new Float32Array(N),max:new Float32Array(N).fill(1),base:new Float32Array(N*3)};};
+ SFX.spark=mk(4000,.13,true);SFX.smoke=mk(900,3.4,false);
+ const sparkM=std(0x1a1b1e,.5,.4),smokeM=std(0x26282c,.6,.3),nozM=std(0x8b8f96,.3,.8);
+ SFX.fountains=[];SFX.smokers=[];
+ const fbG=new THREE.BoxGeometry(.26,.3,.26),fnG=new THREE.CylinderGeometry(.06,.06,.08,12),sbG=new THREE.BoxGeometry(.46,.26,.3),snG=new THREE.CylinderGeometry(.045,.045,.06,10);
+ const fountain=(x,z,ph)=>{mesh(fbG,sparkM,x,SH+.15,z);mesh(fnG,nozM,x,SH+.34,z);SFX.fountains.push({p:V(x,SH+.38,z),ph});};
+ const smoker=(x,z,dir)=>{const b=mesh(sbG,smokeM,x,SH+.13,z);b.rotation.y=Math.atan2(dir.x,dir.z);const nz=V(x,SH+.16,z).add(dir.clone().multiplyScalar(.27));const n=mesh(snG,nozM,nz.x,nz.y,nz.z);n.rotation.set(PI/2,b.rotation.y,0,'YXZ');SFX.smokers.push({p:nz,dir});};
+ // stage front: two each side, between the edge pars
+ for(const s of[-1,1])for(const x of[3.45,4.6])fountain(s*x,SZ1+.35,0);
+ // ramp: three each side, between the focus and disco lights
+ for(const s of[-1,1])[-136.25,-131.25,-126.4].forEach((zf,k)=>fountain(s*(RW/2-.22),f(zf),.5+k*.35));
+ // smoke: two on the stage front beside the ramp, two at the foot of the ramp
+ for(const s of[-1,1]){smoker(s*2.25,SZ1+.35,V(s*.6,0,.8).normalize());smoker(s*(RW/2-.22),f(-139.2),V(-s*.4,0,.9).normalize());}
+ PINS.push({t:'Cold-spark fountains · 4 on stage, 6 on the ramp',p:V(-4,SH+1.4,SZ1+.35),k:'g',grp:'stage'});PINS.push({t:'Smoke machines · 4',p:V(2.25,SH+1,SZ1+.35),k:'g',grp:'stage'});}
+function sfxEmit(S,x,y,z,vx,vy,vz,c,life){const k=S.i;S.i=(S.i+1)%S.N;S.pos.set([x,y,z],k*3);S.vel.set([vx,vy,vz],k*3);S.base.set(c,k*3);S.life[k]=life;S.max[k]=life;}
+function sfxStep(S,dt,grav,drag,fade){let n=0;const P=S.pos,Vv=S.vel,C=S.col,B=S.base;
+ for(let k=0;k<S.N;k++){if(S.life[k]<=0)continue;S.life[k]-=dt;const j=k*3;if(S.life[k]<=0){P[j+1]=-999;C[j]=C[j+1]=C[j+2]=0;continue;}n++;
+  const d=Math.exp(-drag*dt);Vv[j]*=d;Vv[j+1]=Vv[j+1]*d-grav*dt;Vv[j+2]*=d;P[j]+=Vv[j]*dt;P[j+1]+=Vv[j+1]*dt;P[j+2]+=Vv[j+2]*dt;
+  const l=S.life[k]/S.max[k],a=fade(l);C[j]=B[j]*a;C[j+1]=B[j+1]*a;C[j+2]=B[j+2]*a;}
+ if(n||S.dirty){S.pts.geometry.attributes.position.needsUpdate=true;S.pts.geometry.attributes.color.needsUpdate=true;}S.dirty=n>0;}
+function sfxUpdate(){const now=performance.now(),dt=Math.min((now-SFX.last)/1000,.05),t=now/1000;SFX.last=now;
+ if(SFX.on){
+  // sparks fire in bursts: 5 s on every 11 s, ramp fountains chase from the stage outwards
+  for(const F of SFX.fountains){const cyc=(t-F.ph)%11;if(cyc<0||cyc>5)continue;const n=Math.random()<dt*140%1?Math.ceil(dt*140):Math.floor(dt*140);
+   for(let i=0;i<n;i++){const a=Math.random()*PI*2,r=Math.random()*.35;sfxEmit(SFX.spark,F.p.x,F.p.y,F.p.z,Math.cos(a)*r,5.2+Math.random()*1.6,Math.sin(a)*r,Math.random()<.3?[1,1,.9]:[1,.78,.38],.9+Math.random()*.5);}}
+  // smoke rolls out low and drifts
+  SFX.acc+=dt;if(SFX.acc>.09){SFX.acc=0;for(const M2 of SFX.smokers){const sp=1.4+Math.random()*.8;sfxEmit(SFX.smoke,M2.p.x,M2.p.y,M2.p.z,M2.dir.x*sp+(Math.random()-.5)*.3,.12+Math.random()*.15,M2.dir.z*sp+(Math.random()-.5)*.3,[.02,.021,.025],4.5+Math.random()*2);}}}
+ sfxStep(SFX.spark,dt,7.5,.9,l=>l<.35?l/.35*(.5+.5*Math.random()):1);
+ sfxStep(SFX.smoke,dt,-.03,.45,l=>Math.min(1,(1-l)*2.5)*Math.min(1,l*2));}
+tog('#tFx',v=>SFX.on=v);
 tog('#tCrowd',v=>{buildCrowd();CROWD.meshes.forEach(m=>m.visible=v);});
 /* ---------- fireworks: rockets from the backstage racks, bursting over the stage ---------- */
 const FW={N:7000,i:0,rockets:[],queue:[],last:performance.now()};
@@ -1087,7 +1124,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('presenting'
 /* ---------- loop ---------- */
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=adjFov(logicalFov);placeMode();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 const clock=new THREE.Clock();let ledTick=0,viewOff=0;const bound=V(55,0,70);
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);fwUpdate();
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);fwUpdate();sfxUpdate();
  if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.d),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);logicalFov=tween.f0+(tween.f1-tween.f0)*e;camera.fov=adjFov(logicalFov);camera.updateProjectionMatrix();if(k>=1){tween=null;controls.enabled=true;}}
  controls.target.x=Math.max(-bound.x,Math.min(bound.x,controls.target.x));controls.target.z=Math.max(-bound.z,Math.min(bound.z,controls.target.z));controls.target.y=Math.max(0,Math.min(20,controls.target.y));
  controls.update();
