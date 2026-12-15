@@ -695,6 +695,37 @@ for(const s of[-1,1]){const x=s*f(60);for(const dx of[-1.2,1.2]){box('flood',M.b
  for(const s of[-1,1])tank(s*f(144),f(13),-s*PI/2,'Water tank · drinking water','stalls');
  for(const s of[-1,1])tank(s*f(60)+s*(f(26)/2+2.8),FZ1-2.4,PI,'Water tank · Gate '+(s<0?'D1':'D2'),'general');}
 
+/* ---------- generator room: back-left corner of the backstage strip, door facing the stage ---------- */
+{const GX=f(-141),GZ=f(-185),W=f(24),D=f(14),H=f(10);
+ const wallM=std(0x5d6168,.75,.2),extM=std(0xc0262d,.4,.2),louvM=std(0x2b2e33,.6,.5),stripe=ctex(signCanvas(512,32,(x,w,h)=>{x.fillStyle='#f2c230';x.fillRect(0,0,w,h);x.fillStyle='#111';for(let i=-2;i<w/16;i++){x.beginPath();x.moveTo(i*32,h);x.lineTo(i*32+16,0);x.lineTo(i*32+32,0);x.lineTo(i*32+16,h);x.fill();}}));
+ const gt=ctex(signCanvas(1024,128,(x,w,h)=>{x.fillStyle='#16171a';x.fillRect(0,0,w,h);x.fillStyle='#f2c230';x.fillRect(0,h-8,w,8);x.fillStyle='#fff';fit(x,'GENERATOR ROOM  ·  DANGER: HIGH VOLTAGE',700,56,w-60);x.textAlign='center';x.textBaseline='middle';x.fillText('GENERATOR ROOM  ·  DANGER: HIGH VOLTAGE',w/2,h/2);}));
+ const gm=std(0xffffff,.5,0,{map:gt,emissive:0xffffff,emissiveMap:gt,emissiveIntensity:.45}),sm=std(0xffffff,.6,0,{map:stripe});
+ withFrame(GX,GZ,PI/2,()=>{
+  box('genSlab',M.concrete,W+.6,.2,D+.6,0,.1,0);
+  box('genWall',wallM,W,H,.15,0,H/2+.2,-D/2+.075);                       // back
+  for(const x of[-W/2+.075,W/2-.075])box('genWall',wallM,.15,H,D,x,H/2+.2,0); // ends
+  box('genRoof',M.darkMetal,W+.4,.15,D+.4,0,H+.27,0);
+  // front wall with a wide roller-shutter door and louvred vents
+  const dw=f(10),side=(W-dw)/2;
+  for(const sx of[-1,1])box('genWall',wallM,side,H,.15,sx*(dw/2+side/2),H/2+.2,D/2-.075);
+  box('genWall',wallM,dw,H-f(8),.15,0,f(8)+.2+(H-f(8))/2,D/2-.075);
+  box('genDoor',louvM,dw-.1,f(8)-.05,.06,0,f(4)+.2,D/2-.04);
+  for(let i=0;i<14;i++)box('genSlat',M.darkMetal,dw-.15,.03,.03,0,.35+i*f(8)/14,D/2+.0);
+  for(const sx of[-1,1])for(let r=0;r<6;r++)box('genLouv',louvM,side*.6,.05,.08,sx*(dw/2+side/2),1.2+r*.22,D/2+.02);
+  // vents on the ends
+  for(const x of[-W/2-.01,W/2+.01])for(let r=0;r<6;r++)box('genLouv',louvM,.08,.05,D*.5,x,1.6+r*.22,0);
+  // exhaust stacks and roof fans
+  for(const x of[-W/4,W/4]){member('genStack',M.darkMetal,fp(x,H+.35,-D/4),fp(x,H+2.2,-D/4),.14);cyl('genFan',M.darkMetal,.45,.35,x,H+.52,D/6);}
+  // fire extinguishers by the door
+  for(const x of[-dw/2-.5,dw/2+.5]){cyl('genExt',extM,.09,.55,x,.5,D/2+.25);}
+  // danger signboard and hazard stripe
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(W*.8,W*.8*128/1024),gm);sg.applyMatrix4(FR.clone().multiply(mtx(0,f(8)+.2+(H-f(8))/2,D/2+.01)));scene.add(sg);
+  const st=new THREE.Mesh(new THREE.PlaneGeometry(W,.22),sm);st.applyMatrix4(FR.clone().multiply(mtx(0,.32,D/2+.01)));scene.add(st);
+ });
+ // power cable ramp across the backstage floor to the stage
+ box('genCable',std(0xf2c230,.7,0),f(112),.08,.5,f(-78),.04,f(-182));
+ PINS.push({t:'Generator room · 24 × 14 ft',p:V(GX,H+2.6,GZ),k:'g',grp:'stage'});}
+
 /* ---------- entry routes ---------- */
 const routeGroup=new THREE.Group();scene.add(routeGroup);
 const chevC=signCanvas(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=18;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(30,92);x.lineTo(64,40);x.lineTo(98,92);x.stroke();});
