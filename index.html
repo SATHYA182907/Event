@@ -722,22 +722,29 @@ const frondGeo=(()=>{const gs=[];for(let f=0;f<11;f++){const g=new THREE.PlaneGe
 for(let i=0;i<70;i++){let x,z;const side=i%4;if(side===0){x=rnd(-120,-54);z=rnd(-90,95);}else if(side===1){x=rnd(54,120);z=rnd(-90,95);}else if(side===2){x=rnd(-90,90);z=rnd(78,130);}else{x=rnd(-90,90);z=rnd(-120,-68);}
  const s=rnd(.85,1.25),ry=rnd(0,PI*2);addI('trunk',trunkGeo,M.trunk,mtx(x,0,z,ry,s,s,s));addI('frond',frondGeo,M.frond,mtx(x,0,z,ry,s,s,s));}
 
+/* ---------- people: invisible hit boxes, each with its own label shown only when that person is clicked ---------- */
+const PEOPLE=[],pickGeo=new THREE.BoxGeometry(.9,2.1,.9),pickMat=new THREE.MeshBasicMaterial({visible:false});
+function personPick(x,y,z,label){const id='person'+PEOPLE.length,m=new THREE.Mesh(pickGeo,pickMat);m.position.set(x,y+1.05,z);m.userData.person=id;scene.add(m);PEOPLE.push(m);
+ PINS.push({t:label,p:V(x,y+2.35,z),k:'g',grp:id});}
+
 /* ---------- security: 30 bouncers (5 VIP, 5 VVIP, 2 family, 18 in the centre aisle) ---------- */
 {const suit=std(0x15161a,.85,0),vis=std(0xd8ef3a,.5,0,{emissive:0xb8d020,emissiveIntensity:.35}),skinB=std(0x7a4c30,.7,0),SPHB=new THREE.SphereGeometry(1,12,8);
- const bouncer=(xft,zft,ry)=>withFrame(f(xft),f(zft),ry,()=>{
+ let aisleN=0;
+ const bouncer=(xft,zft,ry,where)=>{personPick(f(xft),0,f(zft),'Bouncer · '+where);withFrame(f(xft),f(zft),ry,()=>{
   for(const dx of[-.1,.1])cyl('bLeg',suit,.08,.92,dx,.46,0);
   cyl('bBody',suit,.23,.68,0,1.25,0);cyl('bVis',vis,.235,.07,0,1.38,0,{cast:false});cyl('bVis',vis,.235,.05,0,1.12,0,{cast:false});
   addI('bHead',SPHB,skinB,mtx(0,1.73,0,0,.12,.14,.12));
-  for(const dx of[-.27,.27])member('bArm',suit,fp(dx,1.52,0),fp(dx*.3,1.05,-.2),.06);});
+  for(const dx of[-.27,.27])member('bArm',suit,fp(dx,1.52,0),fp(dx*.3,1.05,-.2),.06);});};
  const L=PI/2,R=-PI/2;
  for(const s of[-1,1]){const side=s>0?'vvip':'vip',face=s>0?L:R;
-  bouncer(s*26.5,-127,0);bouncer(s*33.5,-127,0);             // lounge entry
-  bouncer(s*7.5,-118,face);bouncer(s*7.5,-95,face);           // aisle side
-  bouncer(s*67.5,-83.5,PI);                                  // rear corner
+  const nm=s>0?'VVIP':'VIP';
+  bouncer(s*26.5,-127,0,nm+' lounge, front');bouncer(s*33.5,-127,0,nm+' lounge, front');   // lounge entry
+  bouncer(s*7.5,-118,face,nm+' lounge, aisle side');bouncer(s*7.5,-95,face,nm+' lounge entrance');  // aisle side
+  bouncer(s*67.5,-83.5,PI,nm+' lounge, rear corner');                                     // rear corner
   PINS.push({t:'Security · 5 bouncers',p:V(s*f(67.5),2.6,f(-83.5)),k:'g',grp:side});}
- bouncer(-7.5,-37.5,PI);bouncer(7.5,-37.5,PI);                    // family entrance
+ bouncer(-7.5,-37.5,PI,'Family entrance');bouncer(7.5,-37.5,PI,'Family entrance');                    // family entrance
  PINS.push({t:'Security · 2 bouncers',p:V(f(10),2.6,f(-37.5)),k:'g',grp:'family'});
- for(let i=0;i<18;i++){const z=-28+i*(186/17),sx=i%2?1:-1;bouncer(sx*3.5,z,sx>0?R:L);}  // centre aisle
+ for(let i=0;i<18;i++){const z=-28+i*(186/17),sx=i%2?1:-1;bouncer(sx*3.5,z,sx>0?R:L,'Centre aisle · '+(i+1)+' of 18');}  // centre aisle
  PINS.push({t:'Security · 18 bouncers in the centre aisle',p:V(0,2.6,f(65)),k:'g',grp:'general'});}
 
 /* ---------- camera platform in front of the ramp (event coverage) ---------- */
@@ -754,7 +761,8 @@ for(let i=0;i<70;i++){let x,z;const side=i%4;if(side===0){x=rnd(-120,-54);z=rnd(
  for(let i=0;i<2;i++)box('camStep',M.darkMetal,.32,H*(i+1)/3,1.1,-W/2-.16-(1-i)*.32,H*(i+1)/6,cz+D/2-.9);
  // cameras on tripods with operators, facing the stage
  const shirt=std(0x26272b,.9,0),skin=std(0x8a5a3c,.7,0),SPH=new THREE.SphereGeometry(1,12,8);
- for(const[x,z]of[[-f(2),cz-f(4.5)],[f(2),cz-f(.5)],[-f(2),cz+f(3.5)]]){const hy=H+1.28;
+ let camN=0;
+ for(const[x,z]of[[-f(2),cz-f(4.5)],[f(2),cz-f(.5)],[-f(2),cz+f(3.5)]]){const hy=H+1.28;personPick(x,H,z+.6,'Camera operator '+(++camN)+' · media platform');
   for(const a of[0,2.1,4.2])member('camLeg',M.darkMetal,V(x+Math.sin(a)*.42,H+.02,z+Math.cos(a)*.42),V(x,hy,z),.018);
   box('camHead',M.black,.12,.1,.12,x,hy+.05,z);box('camBody',M.black,.24,.27,.52,x,hy+.24,z);
   member('camLens',M.black,V(x,hy+.25,z-.26),V(x,hy+.25,z-.62),.08);member('camHood',M.darkMetal,V(x,hy+.25,z-.62),V(x,hy+.25,z-.72),.1);
@@ -867,11 +875,11 @@ $('#views').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
 // invisible hit box around stage, ramp and screen so a click there shows the stage labels
 const stagePick=new THREE.Mesh(new THREE.BoxGeometry(f(44),scrY+scrH/2,f(47)),new THREE.MeshBasicMaterial({visible:false}));stagePick.position.set(0,(scrY+scrH/2)/2,f(-148.5));scene.add(stagePick);
-const pickables=()=>[...ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),stagePick];
+const pickables=()=>[...ZONES.filter(z=>z.group.visible).flatMap(z=>z.carpets),stagePick,...PEOPLE];
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;if(document.body.classList.contains('presenting'))return;
  mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);
- const hits=ray.intersectObjects(pickables(),false);const h=hits[0];if(h&&h.object===stagePick){select(null);focus='stage';}else select(h?h.object.userData.zone:null);});
+ const hits=ray.intersectObjects(pickables(),false);const h=hits.find(x=>x.object.userData.person)||hits[0];if(h&&h.object.userData.person){select(null);focus=h.object.userData.person;}else if(h&&h.object===stagePick){select(null);focus='stage';}else select(h?h.object.userData.zone:null);});
 let hoverT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-hoverT<80||e.buttons)return;hoverT=n;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,camera);renderer.domElement.style.cursor=ray.intersectObjects(pickables(),false).length?'pointer':'grab';});
 
 /* ---------- presentation ---------- */
