@@ -587,6 +587,17 @@ const BCOL=[0xffe0a8,0xffffff,0xffc070,0xbfd8ff];
 for(let i=0;i<6;i++)movingHead(-5.4+i*2.16,RT-.32,RZF,true,BCOL[i%4],i*.7);
 for(let i=0;i<4;i++)movingHead(-4.5+i*3,RT-.3,RZM,true,BCOL[(i+1)%4],i*1.1+3);
 for(const x of[-5.3,-3.8,3.8,5.3])movingHead(x,SH+.06,f(-142.5),false,0xffffff,x);
+// LED pixel bars: four 6-lens RGB bars clamped up the front of each of the four truss towers, chasing colours
+const pixLens=[],pixBeams=[];
+{const lensGeo=new THREE.CircleGeometry(.062,18),ringGeo=new THREE.RingGeometry(.062,.078,18),bodyGeo=new THREE.BoxGeometry(1.02,.17,.16),yokeGeo=new THREE.BoxGeometry(.04,.26,.12),
+  glowGeo=new THREE.ConeGeometry(.45,4,16,1,true);glowGeo.translate(0,-2,0);
+ for(let k=0;k<6;k++)pixLens.push(new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}));
+ const ringM=std(0x2a2c30,.4,.8);
+ for(const x of[-RXF,RXF])for(const z of[RZF,RZB])for(const y of[2.2,4.1,6,7.9]){const g=new THREE.Group();g.position.set(x,y,z+.36);scene.add(g);
+  mesh(bodyGeo,M.black,0,0,0,g);for(const sx of[-.53,.53])mesh(yokeGeo,M.darkMetal,sx,-.05,-.02,g);
+  for(let k=0;k<6;k++){const lx=-.425+k*.17;const l=mesh(lensGeo,pixLens[k],lx,0,.081,g,false);const r=mesh(ringGeo,ringM,lx,0,.082,g,false);}
+  const bm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  const gl=new THREE.Mesh(glowGeo,bm);gl.rotation.x=-PI/2-.15;gl.position.z=.09;gl.renderOrder=6;g.add(gl);pixBeams.push({bm,gl,y});}}
 // disco lights: a spinning mirror ball hung between each pair of sharpies on the front truss, throwing coloured rays
 const discos=[];
 {const dc=canvas(256,128),dx=dc.getContext('2d');const pal=['#ff3b6b','#ffd23f','#3bd4ff','#8b5cff','#3bff9a','#ffffff','#ff8a3b'];
@@ -984,6 +995,7 @@ function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=
  if(t-ledTick>.066){ledTick=t;drawLED(t);}
  const c=MODES[mode];
  for(const h of heads){if(h.hang){h.yoke.rotation.y=Math.sin(t*.45+h.ph)*.7;h.tilt.rotation.x=-(.45+Math.sin(t*.6+h.ph*1.3)*.38);}else{h.yoke.rotation.y=Math.sin(t*.5+h.ph)*1.2;h.tilt.rotation.x=PI+Math.sin(t*.7+h.ph)*.45;}h.bm.uniforms.op.value=beamsOn?c.beam:0;h.tilt.children[2].visible=beamsOn;}
+ for(let k=0;k<6;k++)pixLens[k].color.setHSL((t*.18+k/6)%1,1,.55);for(const pb of pixBeams){pb.bm.color.setHSL((t*.18+pb.y*.07)%1,1,.5);pb.bm.opacity=beamsOn?c.beam*.2:0;pb.gl.visible=beamsOn;}
  for(const d of discos){d.spin.rotation.y=t*.9+d.ph;for(const rm of d.rays){rm.opacity=beamsOn?c.beam*.5*(.6+.4*Math.sin(t*4+d.ph)):0;}d.spin.children.slice(1).forEach(o=>o.visible=beamsOn);}
  for(const o of focusMats){o.bm.uniforms.op.value=beamsOn?c.beam*1.1:0;o.mesh.visible=beamsOn;}
  for(const m of chevMats)m.opacity=.55+.35*Math.sin(t*3);
