@@ -520,7 +520,9 @@ function barrier(x0,z0,x1,z1,gaps=[]){const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)
  while(t<L-.1){const seg=Math.min(2,L-t),c=t+seg/2;if(!gaps.some(([g,w])=>Math.abs(c-g)<w/2+seg/2)){const x=x0+dx*c,z=z0+dz*c;box('barR',M.metal,seg-.04,.05,.05,x,1.05,z,ry);box('barR',M.metal,seg-.04,.035,.035,x,.3,z,ry);box('barP',M.metal,.05,1.08,.05,x0+dx*t,.54,z0+dz*t,ry);box('barF',M.metal,.08,.04,.9,x0+dx*t,.02,z0+dz*t,ry);for(let k=1;k<5;k++){const tt=t+seg*k/5;box('barV',M.metal,.018,.75,.018,x0+dx*tt,.68,z0+dz*tt,ry);}}t+=seg;}}
 for(const s of[-1,1]){const xi=s*f(5),xo=s*f(105),zf=f(-35),zr=f(165);
  barrier(xi,zf,xo,zf);barrier(xi,zf,xi,zr);barrier(xo,zf,xo,zr);
- barrier(xi,zr,xo,zr,[[f(55),f(16)]]);}
+ barrier(xi,zr,xo,zr,[[f(55),f(16)]]);
+ // guard line carried forward from the standing block to the stage front, so standing guests cannot reach the VIP, VVIP and family areas
+ barrier(xo,f(-139),xo,zf);barrier(s*f(21),f(-139),xo,f(-139));}
 
 /* ---------- ground areas ---------- */
 walk(0,f(-185),f(300),f(30),0x9a958c);                       // backstage / firework
