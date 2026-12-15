@@ -238,6 +238,7 @@ body.presenting #presBtn{background:#fff}
    <button class="tog on" id="tLabels">Labels &amp; facilities<i></i></button>
    <button class="tog on" id="tDims">Plan dimensions<i></i></button>
    <button class="tog on" id="tBeams">Stage light beams<i></i></button>
+   <button class="tog" id="tCrowd">Crowd · full house<i></i></button>
    <button id="fwBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Launch fireworks</span></button>
   </div>
   <p class="note">Built to the 300 × 400 ft site plan. Dimensions in feet.</p>
@@ -938,6 +939,35 @@ function tog(id,fn){const b=$(id);b.onclick=()=>{b.classList.toggle('on');fn(b.c
 tog('#tRoutes',v=>routeGroup.visible=v);
 tog('#tLabels',v=>document.body.classList.toggle('nolabels',!v));
 tog('#tBeams',v=>beamsOn=v);
+/* ---------- crowd: fills every sofa and family seat and packs both standing blocks; built on first use ---------- */
+const CROWD={built:false,meshes:[],count:0};
+function buildCrowd(){if(CROWD.built)return;CROWD.built=true;
+ const G={legs:new THREE.BoxGeometry(.3,.84,.2),thigh:new THREE.BoxGeometry(.3,.14,.44),shin:new THREE.BoxGeometry(.28,.46,.13),torso:new THREE.CylinderGeometry(.2,.17,.6,6),head:new THREE.IcosahedronGeometry(.11,1),hair:new THREE.SphereGeometry(.118,8,4,0,PI*2,0,PI*.55),arm:new THREE.BoxGeometry(.075,.6,.075)};
+ G.legs.translate(0,.42,0);G.arm.translate(0,.3,0);
+ const SHIRT=[0xe8e4dc,0x1d1f24,0x2b4c8c,0xb02a3a,0x3f7d5c,0xd9a441,0x6b3fa0,0xf2f2f2,0x8c8c8c,0x15527a,0xc85a2a,0x252525,0xe07ba0,0x7aa6d8],PANTS=[0x1e2533,0x2d2d33,0x3b4a66,0x111114,0x5a4a3a,0xd9d2c2],SKIN=[0x8d5a3b,0x7a4c30,0xa0694a,0x6a4128,0xb27a58],HAIR=[0x111111,0x1b1512,0x2a2018];
+ const pick=a=>a[(Math.random()*a.length)|0],c3=new THREE.Color();
+ // per zone so hiding a zone hides its crowd
+ const sets={};const S=id=>sets[id]||(sets[id]={legs:[],thigh:[],shin:[],torso:[],head:[],hair:[],arm:[]});
+ const m4=(x,y,z,ry,rx=0,rz=0)=>mtx(x,y,z,ry,1,1,1,rx,rz);
+ function stand(zid,x,z,ry){const o=S(zid),sh=pick(SHIRT),sk=pick(SKIN),hs=.94+Math.random()*.12,yo=(hs-1)*1.6;
+  o.legs.push([mtx(x,0,z,ry,1,hs,1),pick(PANTS)]);o.torso.push([m4(x,1.14+yo,z,ry),sh]);o.head.push([m4(x,1.6+yo,z,ry),sk]);o.hair.push([m4(x,1.62+yo,z,ry),pick(HAIR)]);
+  if(Math.random()<.22){for(const sd of[-1,1]){const sx=Math.cos(ry)*sd*.22,sz=-Math.sin(ry)*sd*.22;o.arm.push([new THREE.Matrix4().compose(V(x+sx,1.38+yo,z+sz),new THREE.Quaternion().setFromEuler(new THREE.Euler(-.25,ry,-sd*.35,'YXZ')),V(1,1,1)),sk]);}}
+  CROWD.count++;}
+ function sit(zid,x,z,seatY){const o=S(zid),sk=pick(SKIN),pc=pick(PANTS);
+  o.thigh.push([m4(x,seatY+.07,z-.18,0),pc]);o.shin.push([m4(x,seatY-.2,z-.42,0),pc]);
+  o.torso.push([m4(x,seatY+.36,z+.06,0,.08),pick(SHIRT)]);o.head.push([m4(x,seatY+.8,z+.04,0),sk]);o.hair.push([m4(x,seatY+.82,z+.06,0),pick(HAIR)]);CROWD.count++;}
+ // VIP / VVIP sofas (four rows of two 5-seat sofas)
+ for(const id of['vip','vvip']){const sd=ZM[id].side;for(const RZ of[-116,-108,-100,-92])for(const x0 of[24,44])for(let i=0;i<5;i++)sit(id,sd*f(x0+i*3),f(RZ),.48);}
+ // family chairs
+ for(const xc of[-35,35])for(const zz of[-74,-67,-60,-53,-46])for(const dx of[-20,-10,0,10,20])sit('family',f(xc+dx),f(zz),.51);
+ // standing blocks: jittered grid at about one guest per 5 sq ft, kept clear of the barriers
+ const SP=2.25;for(const sd of[-1,1])for(let zz=-33.5;zz<=163.5;zz+=SP)for(let xx=6.8;xx<=103.2;xx+=SP){const x=xx+(Math.random()-.5)*SP*.6,z=zz+(Math.random()-.5)*SP*.6;
+  stand('general',sd*f(x),f(Math.min(163.6,Math.max(-33.6,z))),(Math.random()-.5)*.9);}
+ for(const id in sets){const o=sets[id];for(const k in o){if(!o[k].length)continue;const mat=new THREE.MeshStandardMaterial({roughness:.85,metalness:0});
+  const im=new THREE.InstancedMesh(G[k],mat,o[k].length);o[k].forEach(([m,c],i)=>{im.setMatrixAt(i,m);im.setColorAt(i,c3.set(c));});
+  im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=false;im.frustumCulled=false;ZM[id].group.add(im);CROWD.meshes.push(im);}}
+ $('#tCrowd').firstChild.textContent='Crowd · '+CROWD.count.toLocaleString('en-IN')+' guests';}
+tog('#tCrowd',v=>{buildCrowd();CROWD.meshes.forEach(m=>m.visible=v);});
 /* ---------- fireworks: rockets from the backstage racks, bursting over the stage ---------- */
 const FW={N:7000,i:0,rockets:[],queue:[],last:performance.now()};
 {const N=FW.N;FW.pos=new Float32Array(N*3).fill(-999);FW.col=new Float32Array(N*3);FW.base=new Float32Array(N*3);FW.vel=new Float32Array(N*3);FW.life=new Float32Array(N);FW.max=new Float32Array(N).fill(1);FW.drag=new Float32Array(N);
