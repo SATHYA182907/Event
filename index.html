@@ -772,7 +772,7 @@ const PEOPLE=[],pickGeo=new THREE.BoxGeometry(.9,2.1,.9),pickMat=new THREE.MeshB
 function personPick(x,y,z,label){const id='person'+PEOPLE.length,m=new THREE.Mesh(pickGeo,pickMat);m.position.set(x,y+1.05,z);m.userData.person=id;scene.add(m);PEOPLE.push(m);
  PINS.push({t:label,p:V(x,y+2.35,z),k:'g',grp:id});}
 
-/* ---------- security: 30 bouncers (5 VIP, 5 VVIP, 2 family, 18 in the centre aisle) ---------- */
+/* ---------- security: 30 bouncers (5 VIP, 5 VVIP, 2 family, 14 in the centre aisle, 4 behind the stage) ---------- */
 {const suit=std(0x15161a,.85,0),vis=std(0xd8ef3a,.5,0,{emissive:0xb8d020,emissiveIntensity:.35}),skinB=std(0x7a4c30,.7,0),SPHB=new THREE.SphereGeometry(1,12,8);
  let aisleN=0;
  const bouncer=(xft,zft,ry,where)=>{personPick(f(xft),0,f(zft),'Bouncer · '+where);withFrame(f(xft),f(zft),ry,()=>{
@@ -789,8 +789,10 @@ function personPick(x,y,z,label){const id='person'+PEOPLE.length,m=new THREE.Mes
   PINS.push({t:'Security · 5 bouncers',p:V(s*f(67.5),2.6,f(-83.5)),k:'g',grp:side});}
  bouncer(-7.5,-37.5,PI,'Family entrance');bouncer(7.5,-37.5,PI,'Family entrance');                    // family entrance
  PINS.push({t:'Security · 2 bouncers',p:V(f(10),2.6,f(-37.5)),k:'g',grp:'family'});
- for(let i=0;i<18;i++){const z=-28+i*(186/17),sx=i%2?1:-1;bouncer(sx*3.5,z,sx>0?R:L,'Centre aisle · '+(i+1)+' of 18');}  // centre aisle
- PINS.push({t:'Security · 18 bouncers in the centre aisle',p:V(0,2.6,f(65)),k:'g',grp:'general'});}
+ for(let i=0;i<14;i++){const z=-28+i*(186/13),sx=i%2?1:-1;bouncer(sx*3.5,z,sx>0?R:L,'Centre aisle · '+(i+1)+' of 14');}  // centre aisle
+ PINS.push({t:'Security · 14 bouncers in the centre aisle',p:V(0,2.6,f(65)),k:'g',grp:'general'});
+ for(const x of[-30,-16,16,30])bouncer(x,-176,0,'Backstage · behind the stage');          // backstage, facing the back fence
+ PINS.push({t:'Security · 4 bouncers behind the stage',p:V(f(-16),2.6,f(-176)),k:'g',grp:'stage'});}
 
 /* ---------- camera platform in front of the ramp (event coverage) ---------- */
 {const cz=f(-112),W=f(9),D=f(13),H=f(1.5);
