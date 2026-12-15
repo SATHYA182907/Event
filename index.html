@@ -416,22 +416,22 @@ function decal(text,w,h,x,z,ry=0,op=.5,parent=scene){const t=ctex(signCanvas(102
 /* ---------- zones (from the plan) ---------- */
 const ZONES=[
  {id:'vvip',name:'VVIP',full:'VVIP',color:'#d4af37',rects:[[5,-125,65,-85]],side:1,
-  tag:'Sofa lounge beside the ramp',gate:'Gate C',gateNote:'Shared entry, centre aisle',legend:'20 sofa seats · Gate C',pinSub:'20 sofa seats',short:'20 sofa seats',
-  desc:'Twenty sofa seats on an L-shaped sofa in a 60 × 40 ft lounge on the right of the ramp, lined up corner to corner with the family section behind it: the closest seats in the venue. Guests enter through Gate C, shared with VIP and families, and walk up the 10 ft centre aisle on a gold carpet to the lounge.',
-  stats:[['20','sofa seats'],['60 × 40','ft lounge'],['5 ft','to family']],
-  feats:['L-shaped sofa lounge with coffee tables','Beside the ramp, lined up with the family section','Gate C and the centre aisle, shared with VIP and family','Roped off from the family seats','5 bouncers on duty'],
+  tag:'Sofa lounge beside the ramp',gate:'Gate C',gateNote:'Shared entry, centre aisle',legend:'40 sofa seats · Gate C',pinSub:'40 sofa seats',short:'40 sofa seats',
+  desc:'Forty sofa seats on two nested L-shaped sofas in a 60 × 40 ft lounge on the right of the ramp, lined up corner to corner with the family section behind it: the closest seats in the venue. Guests enter through Gate C, shared with VIP and families, and walk up the 10 ft centre aisle on a gold carpet to the lounge.',
+  stats:[['40','sofa seats'],['60 × 40','ft lounge'],['5 ft','to family']],
+  feats:['Two nested L-shaped sofas with coffee tables','Beside the ramp, lined up with the family section','Gate C and the centre aisle, shared with VIP and family','Roped off from the family seats','5 bouncers on duty'],
   cam:{p:[25,14,-15],t:[10.7,.5,-32],fov:50}},
  {id:'vip',name:'VIP',full:'VIP',color:'#b4233c',rects:[[-65,-125,-5,-85]],side:-1,
-  tag:'Sofa lounge beside the ramp',gate:'Gate C',gateNote:'Shared entry, centre aisle',legend:'20 sofa seats · Gate C',pinSub:'20 sofa seats',short:'20 sofa seats',
-  desc:'Twenty sofa seats on an L-shaped sofa in a 60 × 40 ft lounge on the left of the ramp, lined up corner to corner with the family section behind it and mirroring VVIP. VIP guests enter through Gate C, shared with VVIP and families, and walk up the 10 ft centre aisle on a ruby carpet to the lounge.',
-  stats:[['20','sofa seats'],['60 × 40','ft lounge'],['5 ft','to family']],
-  feats:['L-shaped sofa lounge with coffee tables','Beside the ramp, lined up with the family section','Gate C and the centre aisle, shared with VVIP and family','Mirrors the VVIP lounge across the ramp','5 bouncers on duty'],
+  tag:'Sofa lounge beside the ramp',gate:'Gate C',gateNote:'Shared entry, centre aisle',legend:'40 sofa seats · Gate C',pinSub:'40 sofa seats',short:'40 sofa seats',
+  desc:'Forty sofa seats on two nested L-shaped sofas in a 60 × 40 ft lounge on the left of the ramp, lined up corner to corner with the family section behind it and mirroring VVIP. VIP guests enter through Gate C, shared with VVIP and families, and walk up the 10 ft centre aisle on a ruby carpet to the lounge.',
+  stats:[['40','sofa seats'],['60 × 40','ft lounge'],['5 ft','to family']],
+  feats:['Two nested L-shaped sofas with coffee tables','Beside the ramp, lined up with the family section','Gate C and the centre aisle, shared with VVIP and family','Mirrors the VVIP lounge across the ramp','5 bouncers on duty'],
   cam:{p:[-25,14,-15],t:[-10.7,.5,-32],fov:50}},
  {id:'family',name:'Family',full:'FAMILY',color:'#17a08b',rects:[[-65,-80,-5,-40],[5,-80,65,-40]],
-  tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'30 seats · Gate C',pinSub:'15 seats each',short:'30 seats',
-  desc:'Thirty padded seats in two 60 × 40 ft sections of fifteen, one either side of the 10 ft centre aisle, with a 5 ft gap to the standing area behind them. Families enter through Gate C at the rear, shared with VIP and VVIP guests, and walk straight up the 10 ft centre aisle.',
-  stats:[['30','seats'],['2 × 15','sections × seats'],['60 × 40','ft each']],
-  feats:['Two sections of fifteen padded seats','Either side of the centre aisle','Gate C and the 10 ft centre aisle','5 ft buffer to the standing area','2 bouncers at the entrance'],
+  tag:'Seated family section',gate:'Gate C',gateNote:'Rear entry, 10 ft centre aisle',legend:'50 seats · Gate C',pinSub:'25 seats each',short:'50 seats',
+  desc:'Fifty padded seats in two 60 × 40 ft sections of twenty-five, one either side of the 10 ft centre aisle, with a 5 ft gap to the standing area behind them. Families enter through Gate C at the rear, shared with VIP and VVIP guests, and walk straight up the 10 ft centre aisle.',
+  stats:[['50','seats'],['2 × 25','sections × seats'],['60 × 40','ft each']],
+  feats:['Two sections of twenty-five padded seats','Either side of the centre aisle','Gate C and the 10 ft centre aisle','5 ft buffer to the standing area','2 bouncers at the entrance'],
   cam:{p:[20,15,6],t:[0,.5,-18.3],fov:50}},
  {id:'general',name:'General admission',full:'GENERAL ADMISSION',color:'#2f64d6',rects:[[-105,-35,-5,165],[5,-35,105,165]],
   tag:'Standing area · two blocks',gate:'Gates D1 & D2',gateNote:'Rear entry into the open area',legend:'Standing · 2 blocks · Gates D1–D2',pinSub:'Standing',short:'2 standing blocks',
@@ -491,25 +491,28 @@ function chairParts(type,z){
 const tableTop=std(0xc9a24a,.3,.9);
 function place(z,parts,xft,zft,rot){const W=mtx(f(xft),0,f(zft),rot);for(const p of parts)addI(z.id+p[0],p[1],p[2],W.clone().multiply(p[3]),{parent:z.group});}
 // L-shaped sofa lounges beside the ramp (VIP left, VVIP right), as on the site plan:
-// 60 × 40 ft (matching a family section): a rear row of 10 seats facing the stage, a corner seat and an outer arm of 9 seats facing the ramp = 20 seats
+// 60 × 40 ft (matching a family section), two nested L-sofas = 40 seats:
+// outer L: rear row of 15 facing the stage, a corner seat and an arm of 10 facing the ramp (26)
+// inner L: front row of 8, a corner seat and an arm of 5 (14)
 for(const id of['vip','vvip']){const z=ZM[id],s=z.side,col=new THREE.Color(z.color);
  const up=std(col.clone().lerp(new THREE.Color(0xfff4d8),.22),.6,.05),cu=std(col.clone().lerp(new THREE.Color(0xffffff),.5),.7,0);z.mats.push({m:up,c:up.color.clone()},{m:cu,c:cu.color.clone()});
  const seat=[['b',BOX,up,mtx(0,.22,0,0,.91,.3,.82)],['c',BOX,cu,mtx(0,.42,-.05,0,.85,.12,.68)],['k',BOX,up,mtx(0,.6,.32,0,.91,.5,.18,-.1)],['p',BOX,M.black,mtx(0,.035,0,0,.86,.07,.78)]];
  const arm=x=>[['a',BOX,up,mtx(x,.4,0,0,.16,.36,.82)]];
- const RZ=-88.5,CX=61.5;
- for(let i=0;i<10;i++){const x=31.5+i*3;place(z,seat,s*x,RZ,0);if(i===0)place(z,arm(s>0?-.53:.53),s*x,RZ,0);}
- place(z,seat,s*CX,RZ,0);place(z,[['k2',BOX,up,mtx(s*.37,.6,0,0,.18,.5,.82)]],s*CX,RZ,0);
- const rot=s>0?PI/2:-PI/2;for(let i=0;i<9;i++){const zz=-91.5-i*3;place(z,seat,s*CX,zz,rot);if(i===8)place(z,arm(s>0?.53:-.53),s*CX,zz,rot);}
- // coffee tables inside the L
- for(const xc of[38,49]){box(id+'tab',M.black,1.8,.36,.72,s*f(xc),.18,f(-93.5),0,{parent:z.group});box(id+'tabt',tableTop,1.86,.04,.78,s*f(xc),.38,f(-93.5),0,{parent:z.group});}
- for(const zc of[-100,-111]){box(id+'tab',M.black,.72,.36,1.8,s*f(56.5),.18,f(zc),0,{parent:z.group});box(id+'tabt',tableTop,.78,.04,1.86,s*f(56.5),.38,f(zc),0,{parent:z.group});}
+ const rot=s>0?PI/2:-PI/2;
+ const sofaL=(RZ,CX,nRow,nArm)=>{for(let i=0;i<nRow;i++){const x=CX-3*(nRow-i);place(z,seat,s*x,RZ,0);if(i===0)place(z,arm(s>0?-.53:.53),s*x,RZ,0);}
+  place(z,seat,s*CX,RZ,0);place(z,[['k2',BOX,up,mtx(s*.37,.6,0,0,.18,.5,.82)]],s*CX,RZ,0);
+  for(let i=0;i<nArm;i++){const zz=RZ-3-i*3;place(z,seat,s*CX,zz,rot);if(i===nArm-1)place(z,arm(s>0?.53:-.53),s*CX,zz,rot);}};
+ sofaL(-88.5,61.5,15,10);sofaL(-98.5,52.5,8,5);
+ // coffee tables in front of the inner L
+ for(const xc of[33,43]){box(id+'tab',M.black,1.8,.36,.72,s*f(xc),.18,f(-103.5),0,{parent:z.group});box(id+'tabt',tableTop,1.86,.04,.78,s*f(xc),.38,f(-103.5),0,{parent:z.group});}
+ for(const zc of[-108,-116]){box(id+'tab',M.black,.72,.36,1.8,s*f(47.5),.18,f(zc),0,{parent:z.group});box(id+'tabt',tableTop,.78,.04,1.86,s*f(47.5),.38,f(zc),0,{parent:z.group});}
  // rope stanchions along the inner (aisle) side
  const ex=s*f(5);
  for(let k=0;k<=8;k++){const zz=f(-125)+k*f(5);cyl(id+'stan',M.gold,.035,1,ex,.5,zz,{parent:z.group});if(k<8&&k!==4&&k!==5)member(id+'rope',M.rope,V(ex,.92,zz),V(ex,.92,zz+f(5)),.022,{parent:z.group});}
 }
-// family: 30 padded seats in two 60 × 40 ft sections (3 rows × 5 each) either side of the centre aisle, 5 ft in front of the standing area
+// family: 50 padded seats in two 60 × 40 ft sections (5 rows × 5 each) either side of the centre aisle, 5 ft in front of the standing area
 {const z=ZM.family,parts=chairParts('family',z).map(p=>[p.key.slice(z.id.length),p.geo,p.mat,p.m]);
- for(const xc of[-35,35])for(const zz of[-70,-60,-50])for(const dx of[-20,-10,0,10,20])place(z,parts,xc+dx,zz,0);
+ for(const xc of[-35,35])for(const zz of[-74,-67,-60,-53,-46])for(const dx of[-20,-10,0,10,20])place(z,parts,xc+dx,zz,0);
  for(const s of[-1,1]){for(let k=0;k<=10;k++)cyl('stanF',M.metal,.03,1,s*f(65),.5,f(-80)+k*f(4),{parent:z.group});for(let k=0;k<10;k++)member('ropeF',M.rope,V(s*f(65),.92,f(-80)+k*f(4)),V(s*f(65),.92,f(-76)+k*f(4)),.02,{parent:z.group});}}
 
 /* ---------- barriers ---------- */
