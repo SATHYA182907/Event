@@ -51,6 +51,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .eye.off{color:#b5b6ba}
 .zrow.hid .zbtn{opacity:.45}
 .opts{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:grid;gap:4px}
+#fwBtn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;min-height:40px;border-radius:10px;background:linear-gradient(135deg,#1b1c20,#3a2f1c);color:#f3d48a;font-weight:600;font-size:13.5px;border:1px solid #6b5527;cursor:pointer;transition:transform .15s,box-shadow .2s}
+#fwBtn:hover{box-shadow:0 4px 14px rgba(212,175,55,.35)}#fwBtn:active{transform:scale(.97)}#fwBtn.live{background:linear-gradient(135deg,#d4af37,#a8822a);color:#16171a}
 .tog{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:6px 4px;min-height:40px;width:100%}
 .tog i{width:36px;height:20px;border-radius:20px;background:#cfd0d3;position:relative;transition:.2s;flex:none}
 .tog i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -236,6 +238,7 @@ body.presenting #presBtn{background:#fff}
    <button class="tog on" id="tLabels">Labels &amp; facilities<i></i></button>
    <button class="tog on" id="tDims">Plan dimensions<i></i></button>
    <button class="tog on" id="tBeams">Stage light beams<i></i></button>
+   <button id="fwBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Launch fireworks</span></button>
   </div>
   <p class="note">Built to the 300 × 400 ft site plan. Dimensions in feet.</p>
  </div>
@@ -768,6 +771,14 @@ for(const s of[-1,1]){const x=s*f(60);for(const dx of[-1.2,1.2]){box('flood',M.b
  box('genCable',std(0xf2c230,.7,0),f(112),.08,.5,f(-78),.04,f(-182));
  PINS.push({t:'Generator room · 24 × 14 ft',p:V(GX,H+2.6,GZ),k:'g',grp:'stage'});}
 
+/* ---------- firework launch racks along the backstage strip ---------- */
+const FW_RACKS=[];
+{const tubeM=std(0x2a2b2f,.7,.3),capM=std(0xb3261e,.6,0);
+ for(const xft of[-100,-75,-50,50,75,100]){const x=f(xft),z=f(-192);FW_RACKS.push(V(x,1.2,z));
+  box('fwBase',M.darkMetal,1.6,.25,1.1,x,.125,z);box('fwFrame',M.metal,1.6,.04,.04,x,.9,z-.5);box('fwFrame',M.metal,1.6,.04,.04,x,.9,z+.5);
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const tx=x-.6+i*.4,tz=z-.35+j*.35;cyl('fwTube',tubeM,.11,.9,tx,.7,tz);cyl('fwCap',capM,.115,.03,tx,1.16,tz,{cast:false});}}
+ PINS.push({t:'Firework launch racks · 6',p:V(f(75),2.4,f(-192)),k:'g',grp:'stage'});}
+
 /* ---------- entry routes ---------- */
 const routeGroup=new THREE.Group();scene.add(routeGroup);
 const chevC=signCanvas(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=18;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(30,92);x.lineTo(64,40);x.lineTo(98,92);x.stroke();});
@@ -922,6 +933,40 @@ function tog(id,fn){const b=$(id);b.onclick=()=>{b.classList.toggle('on');fn(b.c
 tog('#tRoutes',v=>routeGroup.visible=v);
 tog('#tLabels',v=>document.body.classList.toggle('nolabels',!v));
 tog('#tBeams',v=>beamsOn=v);
+/* ---------- fireworks: rockets from the backstage racks, bursting over the stage ---------- */
+const FW={N:7000,i:0,rockets:[],queue:[],last:performance.now()};
+{const N=FW.N;FW.pos=new Float32Array(N*3).fill(-999);FW.col=new Float32Array(N*3);FW.base=new Float32Array(N*3);FW.vel=new Float32Array(N*3);FW.life=new Float32Array(N);FW.max=new Float32Array(N).fill(1);FW.drag=new Float32Array(N);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(FW.pos,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('color',new THREE.BufferAttribute(FW.col,3).setUsage(THREE.DynamicDrawUsage));
+ const sc=canvas(64,64),sx=sc.getContext('2d'),gr=sx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=gr;sx.fillRect(0,0,64,64);
+ FW.pts=new THREE.Points(g,new THREE.PointsMaterial({size:.9,map:new THREE.CanvasTexture(sc),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false}));FW.pts.frustumCulled=false;FW.pts.renderOrder=8;scene.add(FW.pts);
+ FW.flash=new THREE.PointLight(0xffffff,0,140,1.5);scene.add(FW.flash);}
+const FWPAL=[[1,.84,.35],[1,.3,.45],[.35,.8,1],[.6,.4,1],[.4,1,.55],[1,1,1],[1,.55,.2]];
+function fwSpawn(x,y,z,vx,vy,vz,c,life,drag){const k=FW.i;FW.i=(FW.i+1)%FW.N;FW.pos.set([x,y,z],k*3);FW.vel.set([vx,vy,vz],k*3);FW.base.set(c,k*3);FW.life[k]=life;FW.max[k]=life;FW.drag[k]=drag;}
+function fwBurst(p,c,c2){const n=170+((Math.random()*80)|0),sp=9+Math.random()*5,ring=Math.random()<.25;
+ for(let i=0;i<n;i++){let u=Math.random()*2-1,a=Math.random()*PI*2;if(ring)u=(Math.random()-.5)*.12;const r=Math.sqrt(1-u*u),s=sp*(ring?1:.75+Math.random()*.35);
+  fwSpawn(p.x,p.y,p.z,r*Math.cos(a)*s,u*s,r*Math.sin(a)*s,i%3===0&&c2?c2:c,1.6+Math.random()*1.1,1.6);}
+ FW.flash.position.copy(p);FW.flash.color.setRGB(...c);FW.flash.intensity=Math.max(FW.flash.intensity,6);}
+function fwLaunch(){const r=FW_RACKS[(Math.random()*FW_RACKS.length)|0],c=FWPAL[(Math.random()*FWPAL.length)|0],c2=Math.random()<.5?FWPAL[(Math.random()*FWPAL.length)|0]:null;
+ const top=28+Math.random()*20,vy=Math.sqrt(2*9*(top-r.y));
+ FW.rockets.push({p:r.clone().add(V(rnd(-.5,.5),0,rnd(-.3,.3))),v:V((-r.x)*.05+rnd(-1.5,1.5),vy,rnd(1,3.5)),c,c2});}
+function fireworks(){const btn=$('#fwBtn');btn.classList.add('live');btn.querySelector('span').textContent='Fireworks live';
+ const now=performance.now();for(let i=0;i<26;i++)FW.queue.push(now+i*330+Math.random()*250+(i>20?(i-20)*-160:0));FW.queue.sort((a,b)=>a-b);
+ clearTimeout(FW.done);FW.done=setTimeout(()=>{btn.classList.remove('live');btn.querySelector('span').textContent='Launch fireworks';},14000);
+ if(!document.body.classList.contains('presenting'))flyTo({p:[0,7,25],t:[0,18,-50],fov:60},1.6);}
+$('#fwBtn').onclick=fireworks;
+function fwUpdate(){const now=performance.now(),dt=Math.min((now-FW.last)/1000,.05);FW.last=now;
+ while(FW.queue.length&&FW.queue[0]<=now){FW.queue.shift();fwLaunch();}
+ for(let i=FW.rockets.length-1;i>=0;i--){const R=FW.rockets[i];R.v.y-=9*dt;R.p.addScaledVector(R.v,dt);
+  fwSpawn(R.p.x,R.p.y,R.p.z,rnd(-.4,.4),rnd(-1.5,-.5),rnd(-.4,.4),[1,.75,.4],.45+Math.random()*.3,3);
+  if(R.v.y<=1.5){fwBurst(R.p,R.c,R.c2);FW.rockets.splice(i,1);}}
+ if(!FW.active&&!FW.rockets.length&&FW.flash.intensity<=0&&!FW.queue.length&&FW.idle)return;
+ let alive=0;const P=FW.pos,Vv=FW.vel,C=FW.col,B=FW.base;
+ for(let k=0;k<FW.N;k++){if(FW.life[k]<=0)continue;FW.life[k]-=dt;const j=k*3;
+  if(FW.life[k]<=0){P[j+1]=-999;C[j]=C[j+1]=C[j+2]=0;continue;}alive++;
+  const d=Math.exp(-FW.drag[k]*dt);Vv[j]*=d;Vv[j+1]=Vv[j+1]*d-3.2*dt;Vv[j+2]*=d;P[j]+=Vv[j]*dt;P[j+1]+=Vv[j+1]*dt;P[j+2]+=Vv[j+2]*dt;
+  const l=FW.life[k]/FW.max[k],fl=l<.3?l/.3*(.6+.4*Math.random()):1;C[j]=B[j]*fl;C[j+1]=B[j+1]*fl;C[j+2]=B[j+2]*fl;}
+ FW.idle=!alive;FW.pts.geometry.attributes.position.needsUpdate=true;FW.pts.geometry.attributes.color.needsUpdate=true;
+ FW.flash.intensity=Math.max(0,FW.flash.intensity-dt*14);}
 tog('#tDims',v=>document.body.classList.toggle('nodims',!v));
 if(isPhone.matches){$('#tDims').classList.remove('on');document.body.classList.add('nodims');}
 $('#mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
@@ -1004,7 +1049,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('presenting'
 /* ---------- loop ---------- */
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=adjFov(logicalFov);placeMode();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 const clock=new THREE.Clock();let ledTick=0,viewOff=0;const bound=V(55,0,70);
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);fwUpdate();
  if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.d),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);logicalFov=tween.f0+(tween.f1-tween.f0)*e;camera.fov=adjFov(logicalFov);camera.updateProjectionMatrix();if(k>=1){tween=null;controls.enabled=true;}}
  controls.target.x=Math.max(-bound.x,Math.min(bound.x,controls.target.x));controls.target.z=Math.max(-bound.z,Math.min(bound.z,controls.target.z));controls.target.y=Math.max(0,Math.min(20,controls.target.y));
  controls.update();
